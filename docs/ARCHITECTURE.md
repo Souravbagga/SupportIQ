@@ -43,6 +43,7 @@ SupportIQ is a multi-tenant customer support SaaS. A business signs up, creates 
 ```
 
 **Principles**
+
 1. **One Next.js app** serves the dashboard, help center, widget iframe and API. No microservices.
 2. **The database is the security boundary.** Every tenant table has `workspace_id` and RLS policies. UI hiding and server checks are extra layers, not the main protection.
 3. **Server-side writes.** Writes from the app use Server Actions with Zod validation. Atomic multi-step writes are Postgres functions (D-014).
@@ -123,15 +124,16 @@ SupportIQ/
 
 Detailed columns are added to [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) as each phase is built.
 
-| Area | Tables | Phase |
-|---|---|---|
-| Identity & tenancy | `profiles`, `workspaces`, `workspace_members`, `workspace_invitations` | 1 |
-| Support core | `customers`, `conversations`, `messages`, `tickets`, `ticket_events`, `tags`, `ticket_tags`, `customer_tags`, `attachments` | 2 |
-| Team & ops | `teams`, `team_members`, `sla_policies`, `notifications`, `csat_responses` | 2 |
-| Knowledge & AI | `kb_categories`, `kb_articles`, `kb_documents`, `kb_chunks` (vector + tsvector), `ai_usage_logs` | 3 |
-| Automation | `automation_rules`, `automation_runs` | 4 |
+| Area               | Tables                                                                                                                      | Phase |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Identity & tenancy | `profiles`, `workspaces`, `workspace_members`, `workspace_invitations`                                                      | 1     |
+| Support core       | `customers`, `conversations`, `messages`, `tickets`, `ticket_events`, `tags`, `ticket_tags`, `customer_tags`, `attachments` | 2     |
+| Team & ops         | `teams`, `team_members`, `sla_policies`, `notifications`, `csat_responses`                                                  | 2     |
+| Knowledge & AI     | `kb_categories`, `kb_articles`, `kb_documents`, `kb_chunks` (vector + tsvector), `ai_usage_logs`                            | 3     |
+| Automation         | `automation_rules`, `automation_runs`                                                                                       | 4     |
 
 Notes:
+
 - SLA due times are stored as columns on `tickets` (`first_response_due_at`, `resolution_due_at`, breach flags), so the inbox can sort and filter cheaply. Business hours live on `workspaces` (Phase 1, JSON validated by Zod).
 - Ticket numbers are per workspace (#1, #2, …), generated from a counter row on `workspaces` inside a transaction.
 - The handover's `activity_logs` is covered by `ticket_events` for tickets. A general workspace audit log is Stretch.
