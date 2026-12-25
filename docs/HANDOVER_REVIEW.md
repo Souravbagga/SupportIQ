@@ -2,7 +2,7 @@
 
 Review of [HANDOVER.md](HANDOVER.md). The vision, security rules (RLS, server-side authorization, grounded AI) and working process are clear. Several foundational decisions are deferred to "design during development", and Phase 2 has no inbound channel. The items below should be settled before Phase 1 because some change the database schema.
 
-**Status:** Open decisions in section 4 are not yet resolved.
+**Status:** All open decisions resolved with the recommended options. See [DECISIONS.md](DECISIONS.md).
 
 ---
 

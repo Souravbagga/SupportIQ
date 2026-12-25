@@ -1,0 +1,100 @@
+# Architecture Decisions
+
+A short record of each decision and why it was made. Add new decisions at the bottom; don't rewrite old ones. If a decision changes, add a new entry that replaces the old one.
+
+Status: **Accepted** = settled. **Provisional** = direction chosen, but it gets confirmed by a small spike in the phase that needs it.
+
+---
+
+### D-001: Conversations and tickets — Accepted
+- `conversations` is the message thread with a customer, from any channel (widget, later email).
+- `tickets` is an optional work item linked **1:1** to a conversation. It's created on human handoff or manually by an agent.
+- One `messages` table with `type`: `customer | agent | ai | internal_note | system`.
+- `ticket_events` stores history (status changes, assignment, priority, tags) for the timeline and audit.
+- **Removed from the handover list:** `ticket_comments` (now internal-note messages), `ai_conversations` (AI chats are conversations), `ticket_assignments` (current assignee lives on the ticket; history lives in `ticket_events`).
+- **Why:** one timeline, no duplicate storage, and AI-to-human handoff is just "attach a ticket to the existing conversation".
+
+### D-002: Phase 2 has a basic widget with no AI — Accepted
+A minimal embeddable widget (send and receive messages) is built in Phase 2 as the real inbound channel. Phase 3 adds AI to the same widget.
+**Why:** without it, Phase 2 tickets can only come from seed data, and "reply to customer" goes nowhere.
+
+### D-003: Widget visitor identity — Provisional (decided in Phase 2)
+- Visitors start **anonymous**, with optional email capture. **Verified identity** (the business's server signs the user ID with HMAC) comes in Phase 3.
+- Preferred mechanism: Supabase **Anonymous Sign-ins**. They give the visitor a real JWT, so RLS and Realtime authorization work natively. Captcha (Turnstile) protects sign-in.
+- Fallback: the widget only talks to `/api/widget/*` route handlers, plus Realtime Broadcast on channels the server authorizes.
+- **Phase 1 impact:** the profile trigger and onboarding must ignore anonymous users (`is_anonymous = true`), and workspace RLS must never grant them access.
+
+### D-004: Background jobs — Accepted (built in Phase 2)
+Postgres-native: `pg_cron` for schedules, Supabase Queues (`pgmq`) for work items, and Edge Functions (or a Next.js route called via `pg_net`) to process them.
+**Why:** no extra vendor. Used for SLA warnings and breaches, document ingestion, automations and email.
+**Alternative:** Inngest, if the Postgres-native approach proves painful.
+
+### D-005: Email provider — Accepted
+**Resend**: SMTP for Supabase Auth emails (confirmations, password reset) and its API for app emails (invitations, notifications). Locally, Supabase's built-in mail catcher (Mailpit) is used.
+**Why:** Supabase's default SMTP is rate-limited and meant for development only.
+
+### D-006: Roles — Accepted
+`owner | admin | agent`. The handover's "Manager" means **Admin**. Team leads may come later as a team-level flag, not a workspace role.
+
+### D-007: Routing — Accepted
+- App: `/w/[workspaceSlug]/...`, so the active workspace is always explicit in the URL. It's not stored in the JWT, because users can belong to several workspaces.
+- Help center: `/help/[workspaceSlug]` (path-based). Subdomains and custom domains are Stretch.
+- Widget iframe: `/widget/[workspaceId]`.
+
+### D-008: UI component base — Accepted
+**shadcn/ui** (Radix primitives; the generated code lives in our repo, so we own and restyle it). Toasts: `sonner`. Icons: `lucide-react`.
+**Why:** accessible modals, menus and tooltips out of the box, while the visual design stays ours.
+
+### D-009: Email as a support channel — Accepted
+Out of scope for Core. Listed as Stretch (Phase 4 integrations). The conversation model (D-001) already allows extra channels.
+
+### D-010: Core vs Stretch — Accepted
+**Core** (needed for the central demo):
+- auth and workspaces
+- inbox and tickets
+- customers and team
+- SLA
+- realtime and collision detection
+- knowledge base and RAG
+- widget, handoff and copilot (summarize, suggest reply)
+- help center
+- AI categorization
+- notifications
+- basic analytics
+- rule-based automation
+- tests and deployment
+
+**Stretch:**
+- website crawling
+- translation
+- sentiment trends
+- smart assignment beyond round-robin
+- parent-child tickets
+- inbound email
+- Slack/Shopify/webhooks
+- billing
+- Google sign-in
+- MFA
+- custom domains
+- dark mode
+
+### D-011: Login methods — Accepted
+Email and password with email confirmation. Google OAuth and MFA are Stretch.
+
+### D-012: Tooling — Accepted
+- pnpm as the package manager.
+- The Supabase CLI is installed as a **project dev dependency** (`pnpm supabase ...`), not globally.
+- Local Supabase stack via Docker Desktop (WSL2 backend). If Docker isn't possible, use a cloud dev project, but local RLS tests then need CI.
+- RLS tests: pgTAP via `supabase test db`.
+- CI: GitHub Actions.
+
+### D-013: Server data access — Accepted
+- Default: the **user-scoped Supabase client** (the user's JWT), so RLS applies to every query.
+- The **service-role (secret key) client** is allowed only in `src/lib/supabase/admin.ts`. It's imported only by explicitly listed server modules (widget endpoints, jobs, invitation acceptance), and those modules must always filter by `workspace_id`.
+- Both files are marked `server-only` so they can never be bundled for the browser.
+
+### D-014: Multi-row writes go through Postgres functions — Accepted
+Operations that must be atomic (create workspace + owner membership, accept invitation, transfer ownership) are SQL functions (RPCs) that run in a single transaction. They're not separate calls from Next.js.
+
+### D-015: Embeddings — Provisional (Phase 3)
+OpenAI `text-embedding-3-small` (1536 dimensions), hybrid search (pgvector + Postgres full-text). The embedding model name is stored per chunk, so re-embedding is possible later.
