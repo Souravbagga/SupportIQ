@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
-import { AuthComingSoon } from "../_components/auth-coming-soon";
+import { AuthCard } from "@/features/auth/components/auth-card";
+import { SignUpForm } from "@/features/auth/components/sign-up-form";
 
-export const metadata: Metadata = { title: "Sign up · SupportIQ" };
+export const metadata: Metadata = { title: "Sign up" };
 
-export default function SignupPage() {
+export default function SignUpPage() {
   return (
-    <AuthComingSoon
-      title="Create your account"
-      description="Set up a workspace for your support team."
-    />
+    <AuthCard title="Create your account" description="Set up AI-assisted support for your team.">
+      <SignUpForm />
+    </AuthCard>
   );
 }

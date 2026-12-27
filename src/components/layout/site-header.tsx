@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
-/** Top bar for public pages (home, login, sign-up). */
+import { HeaderActions } from "./header-actions";
+
+/** Top bar for public and account pages. Shows Log in / Sign up, or Account / Log out. */
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
@@ -20,12 +23,11 @@ export function SiteHeader() {
           <span className="text-sm font-semibold tracking-tight">SupportIQ</span>
         </Link>
         <nav aria-label="Account" className="flex items-center gap-2">
-          <Button asChild variant="ghost">
-            <Link href="/login">Log in</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/signup">Sign up</Link>
-          </Button>
+          {/* The session is read per request; the page around it stays static.
+              A neutral placeholder avoids flashing "Log in" to signed-in users. */}
+          <Suspense fallback={<Skeleton className="h-9 w-40" aria-hidden="true" />}>
+            <HeaderActions />
+          </Suspense>
         </nav>
       </div>
     </header>

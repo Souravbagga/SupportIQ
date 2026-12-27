@@ -23,7 +23,9 @@ export default function HomePage() {
             <Link href="/login">Log in</Link>
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">In development. Accounts open soon.</p>
+        <p className="text-xs text-muted-foreground">
+          In development: accounts work today; the support tools are coming soon.
+        </p>
       </main>
     </div>
   );

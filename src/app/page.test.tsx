@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import { SignedOutLinks } from "@/components/layout/signed-out-links";
 
 import HomePage from "./page";
+
+// The real header actions read the session on the server; a visitor here is signed out.
+vi.mock("@/components/layout/header-actions", () => ({ HeaderActions: () => <SignedOutLinks /> }));
 
 describe("HomePage", () => {
   it("has a main heading and an honest in-development note", () => {
