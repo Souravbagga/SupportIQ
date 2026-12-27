@@ -5,8 +5,9 @@ _Last updated: 2026-12-27_
 ## Current state
 
 - **Phase:** 1, Foundation
-- **Module:** 1.2 Design system, **built and tested, waiting for your review in the browser**
-- **Next step:** User reviews the landing page, /login, /signup, /dev/ui and /dev/ui/shell on their own dev server. After approval: Module 1.3 (login), which needs the Supabase cloud keys in `.env.local`
+- **Module:** 1.3 Authentication, **built and reviewed; not yet connected to the Supabase cloud project**
+- **Plan (agreed 2026-12-27):** build the app first, then one design pass over every screen (after researching similar products for a distinct look). Each module is tested against the real Supabase project before the next one starts.
+- **Next step:** connect Supabase: the user adds the cloud keys to `.env.local` and does the dashboard steps in [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md#cloud-auth-settings-one-time-module-13); then `pnpm db:push` and a real sign-up/login test.
 
 ## Done
 
@@ -22,35 +23,46 @@ _Last updated: 2026-12-27_
   - Docs: README, ENVIRONMENT.md, CLAUDE.md commands
   - Vercel deploy moved to the end of Phase 1 (D-017)
 
-- **Module 1.2 Design system** (built 2026-12-27, awaiting review):
+- **Module 1.2 Design system** (completed 2026-12-27):
   - Design tokens in `src/app/globals.css`: indigo brand, cool grays, status colors, Geist fonts, radius and shadow scale (D-018)
   - 19 shadcn/ui components in `src/components/ui/` (Radix based), badge gains success/warning/info styles
   - Shared: `PageHeader`, `EmptyState`, `ErrorState`, `ListSkeleton`, `FormField` (React Hook Form + Zod), `ConfirmDialog`
   - Layout: `AppShell` (collapsible sidebar, mobile drawer, skip link), `SidebarNav` (unbuilt features shown as "Soon"), `UserMenu`, `WorkspaceBadge`
   - Previews: `/dev/ui`, `/dev/ui/shell` (404 in production)
-  - Public pages: landing page with a top bar (Log in / Sign up), plus `/login` and `/signup` placeholders that say accounts are "Coming soon" and link to the app preview in development
+  - Public pages: landing page with a top bar (Log in / Sign up)
   - Tests: 24 unit/component tests; 16 Playwright tests incl. axe accessibility checks on desktop + mobile
+
+- **Module 1.3 Authentication** (built 2026-12-27, awaiting review):
+  - Database: `profiles` table, sign-up trigger, RLS (own row only), column privileges; 16 pgTAP tests ([docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md)); generated types in `src/types/database.ts`
+  - Pages: `/signup` (then "check your email"), `/login`, `/forgot-password`, `/reset-password`, `/account` (name + password); `/auth/confirm` handles email links; log out from the top bar
+  - Code: `src/features/auth/` (schemas, actions, queries, paths, errors, form components); `src/proxy.ts` redirects signed-out visitors; pages and actions check again with `requireUser()`
+  - Email templates in `supabase/templates/`; built-in Supabase email for now (D-019)
+  - Tests: 53 unit/component tests; 21 pgTAP tests for `profiles`; 26 Playwright tests locally (+ 3 email-flow tests that run in CI only, against a throwaway Supabase with Mailpit)
+- **Review of modules 1.1–1.3** (2026-12-27), own review plus an independent security review:
+  - Fixed: forgot-password and sign-up could reveal whether an email has an account (per-address rate limit); form crash when the server can't be reached; trigger functions moved to the non-exposed `private` schema; `avatar_url` locked down (https only, not user-writable yet)
+  - Added: current password required to change it; other devices signed out after a password change or reset; confirm links limited to the types the app sends; error page and 404 page; security headers (no framing, nosniff, referrer and permissions policies); page title template; neutral header placeholder (no "Log in" flash for signed-in users)
+  - Docs: `.env.example` and ENVIRONMENT.md now describe the cloud setup (D-016); Site URL must change at deploy
 
 ## Phase 1 progress
 
 | Module                     | Status      |
 | -------------------------- | ----------- |
 | 1.1 Project setup          | Done        |
-| 1.2 Design system          | In review   |
-| 1.3 Authentication         | Not started |
+| 1.2 Design system          | Done        |
+| 1.3 Authentication         | In review   |
 | 1.4 Multi-tenant workspace | Not started |
 | 1.5 Onboarding             | Not started |
 | Deploy to Vercel           | Not started |
 
 ## Prerequisites
 
-| #   | Item                            | Status                                          | Needed by      |
-| --- | ------------------------------- | ----------------------------------------------- | -------------- |
-| P1  | pnpm                            | Done (12.30.1, installed via npm, user-level)   | —              |
-| P2  | Docker Desktop (WSL2)           | Done, optional (local DB tests only, D-016/017) | —              |
-| P3  | Supabase cloud project keys     | Pending (user has a Supabase account)           | 1.3            |
-| P4  | Vercel linked to the repo       | Pending                                         | End of Phase 1 |
-| P5  | Resend account (+ domain later) | Pending                                         | 1.3 / 1.4      |
+| #   | Item                        | Status                                          | Needed by      |
+| --- | --------------------------- | ----------------------------------------------- | -------------- |
+| P1  | pnpm                        | Done (12.30.1, installed via npm, user-level)   | —              |
+| P2  | Docker Desktop (WSL2)       | Done, optional (local DB tests only, D-016/017) | —              |
+| P3  | Supabase cloud project keys | Pending: user adds them to `.env.local`         | 1.3            |
+| P4  | Vercel linked to the repo   | Pending                                         | End of Phase 1 |
+| P5  | Resend account + domain     | Pending (D-019)                                 | End of Phase 1 |
 
 ## End-of-project tasks
 
@@ -59,5 +71,6 @@ _Last updated: 2026-12-27_
 ## Known issues
 
 - Dev machine has 8 GB RAM, with about 1.5 GB free during work. Node tools occasionally crashed with native out-of-memory errors; reruns succeeded.
-- Other local apps occupy ports 3000, 3100, 3220 and 3301. E2E tests use 3456; use `pnpm dev --port 3500` for the dev server.
+- Other local apps occupy ports 3000, 3100, 3220 and 3301. E2E tests use 3456. The user runs the dev server on 3000; while it runs, run e2e with `E2E_PORT=3000` (Next won't start a second dev server in the same folder).
+- Supabase rate-limits auth requests per IP. Because login runs in Server Actions, all users share the server's IP from Supabase's point of view. Fine at portfolio scale; revisit before real traffic (Phase 4 hardening).
 - `pnpm peers check` warns that `eslint-config-next`'s plugins declare ESLint ≤9 while ESLint 10 is installed. Lint runs fine; revisit when the plugins update.

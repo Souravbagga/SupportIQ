@@ -23,13 +23,13 @@ No support features yet, and no fake numbers.
 
 ## 2. Prerequisites (your actions before or during 1.1)
 
-| #   | Action                                                                                                                        | Needed by      |
-| --- | ----------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| P1  | Enable pnpm: `corepack enable pnpm` (Node 24 is already installed)                                                            | 1.1            |
-| P2  | Install **Docker Desktop** with the WSL2 backend, for the local Supabase stack                                                | 1.1            |
-| P3  | Create a **Supabase** cloud project, `supportiq-dev` (free tier), and keep its URL and keys for `.env.local` / Vercel         | 1.3            |
-| P4  | Connect the GitHub repo to **Vercel** (Hobby plan)                                                                            | End of Phase 1 |
-| P5  | Create a **Resend** account. A verified sending domain is needed only for real emails to other people; locally we use Mailpit | 1.3 / 1.4      |
+| #   | Action                                                                                                                | Needed by      |
+| --- | --------------------------------------------------------------------------------------------------------------------- | -------------- |
+| P1  | Enable pnpm: `corepack enable pnpm` (Node 24 is already installed)                                                    | 1.1            |
+| P2  | Install **Docker Desktop** with the WSL2 backend, for the local Supabase stack                                        | 1.1            |
+| P3  | Create a **Supabase** cloud project, `supportiq-dev` (free tier), and keep its URL and keys for `.env.local` / Vercel | 1.3            |
+| P4  | Connect the GitHub repo to **Vercel** (Hobby plan)                                                                    | End of Phase 1 |
+| P5  | Create a **Resend** account. A verified sending domain is needed only for real emails to other people (D-019)         | End of Phase 1 |
 
 There's no OpenAI key in Phase 1. A production Supabase project comes later (Phase 4).
 
@@ -196,8 +196,8 @@ Each step ends with a working, committed state. A module is done only when its t
 3. Route handler `/auth/confirm` (token-hash verification for confirm and recovery links). Logout server action.
 4. Protection: proxy redirects plus `requireUser()` server helper. After login, a redirect resolver sends users with no workspace to onboarding, otherwise to their last-used workspace (cookie) or first workspace.
 5. Account settings: name and password change.
-6. Customize the Supabase email templates (confirm, recovery). Configure Resend SMTP on the cloud project.
-7. Tests: unit tests for schemas. E2E: sign up → confirm (read the link from the Mailpit API) → login → logout, the reset-password flow, and a protected route redirecting when signed out. E2E gets added to CI.
+6. Customize the Supabase email templates (confirm, recovery). ~~Configure Resend SMTP on the cloud project.~~ Resend moved to the end of Phase 1 (D-019).
+7. Tests: unit tests for schemas. E2E: sign up → confirm (read the link from the Mailpit API) → login → logout, the reset-password flow, and a protected route redirecting when signed out. E2E gets added to CI. The email-flow tests run in CI only (D-019).
 
 ### Module 1.4 — Multi-tenant workspace
 

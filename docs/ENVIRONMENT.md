@@ -4,12 +4,12 @@
 
 Defined in `.env.local` (local) or Vercel project settings (deployed). Template: [.env.example](../.env.example). The app validates them at startup (`src/lib/env.ts`, `src/lib/env.server.ts`) and fails with a message naming any missing variable.
 
-| Variable                               | Public? | Where to get it                                                   | Used by                              |
-| -------------------------------------- | ------- | ----------------------------------------------------------------- | ------------------------------------ |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Yes     | Local: `http://127.0.0.1:54321`. Cloud: Project Settings → API    | All Supabase clients                 |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes     | Local: `pnpm supabase status`. Cloud: Project Settings → API Keys | Browser + server user-scoped clients |
-| `NEXT_PUBLIC_APP_URL`                  | Yes     | Local: `http://localhost:3000`. Deployed: the Vercel URL          | Links in emails, redirects           |
-| `SUPABASE_SECRET_KEY`                  | **No**  | Local: `pnpm supabase status`. Cloud: Project Settings → API Keys | `src/lib/supabase/admin.ts` only     |
+| Variable                               | Public? | Where to get it                                          | Used by                              |
+| -------------------------------------- | ------- | -------------------------------------------------------- | ------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Yes     | Cloud project: Project Settings → API                    | All Supabase clients                 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes     | Cloud project: Project Settings → API Keys               | Browser + server user-scoped clients |
+| `NEXT_PUBLIC_APP_URL`                  | Yes     | Local: `http://localhost:3000`. Deployed: the Vercel URL | Links in emails, redirects           |
+| `SUPABASE_SECRET_KEY`                  | **No**  | Cloud project: Project Settings → API Keys               | `src/lib/supabase/admin.ts` only     |
 
 Rules:
 
@@ -23,7 +23,7 @@ Rules:
 | ----------- | ----------------------------------- | ---------------------- |
 | Local app   | Cloud project `supportiq-dev`       | `pnpm dev`             |
 | Local tests | Postgres only, in Docker (`:54322`) | `pnpm db:test`         |
-| CI          | Postgres in Docker on GitHub runner | Placeholder env values |
+| CI          | Local Supabase on GitHub runner     | Production build + e2e |
 | Dev (cloud) | Cloud project `supportiq-dev`       | Vercel deployment      |
 | Production  | Separate Supabase project (Phase 4) | Vercel production      |
 
@@ -57,6 +57,22 @@ pnpm supabase link --project-ref <your-project-ref>
 ```
 
 After that, `pnpm db:push` applies new migrations to the cloud project. The project ref is in your Supabase dashboard URL: `supabase.com/dashboard/project/<project-ref>`.
+
+## Cloud auth settings (one time, Module 1.3)
+
+In the Supabase dashboard for `supportiq-dev`:
+
+1. **Authentication → URL Configuration:** Site URL `http://localhost:3000`. Add `http://localhost:3000/**` to Redirect URLs. Email links are built from the **Site URL**, so at deploy time (end of Phase 1) the Site URL must change to the live URL, or every email will link to localhost.
+2. **Authentication → Sign In / Providers → Email:** keep "Confirm email" on. Set the minimum password length to 8.
+3. **Authentication → Email Templates:** paste [supabase/templates/confirmation.html](../supabase/templates/confirmation.html) into "Confirm signup" and [supabase/templates/recovery.html](../supabase/templates/recovery.html) into "Reset password". Optional: the default templates also work, but their links only open in the browser you signed up in.
+4. Apply the database migrations: `pnpm db:push` (after the one-time link above).
+
+Emails come from Supabase's built-in sender, which only delivers to your project team's addresses and a few per hour. Resend with a real domain comes at the end of Phase 1 (D-019).
+
+## E2E tests and auth
+
+- Locally, `pnpm test:e2e` runs everything except the email flows (`e2e/auth-flow.spec.ts`), which are skipped.
+- CI starts a local Supabase (database, auth, Mailpit inbox) and runs them with `E2E_SUPABASE=1`. Its auth settings and email templates come from `supabase/config.jsonc`.
 
 ## Ports
 

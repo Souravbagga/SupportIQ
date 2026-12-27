@@ -142,3 +142,15 @@ OpenAI `text-embedding-3-small` (1536 dimensions), hybrid search (pgvector + Pos
 - **Tooling notes:** shadcn's `cn` package (by the shadcn author) replaces `clsx` + `tailwind-merge`. The `shadcn` package is a dev dependency because `globals.css` imports its CSS helpers at build time.
 - **Navigation icons are referenced by name** (`nav-icons.ts`), because Server Components can't pass icon components to the client sidebar.
 - **Design previews:** `/dev/ui` (all components) and `/dev/ui/shell` (app layout) exist in development and CI only, and return 404 in production.
+
+### D-019: Authentication details — Accepted
+
+- **Email/password only** in Phase 1, with email confirmation. Forms use React Hook Form + Zod in the browser; the Server Actions validate again with the same schemas (`src/features/auth/schemas.ts`).
+- **Email links** go to `/auth/confirm`. Our email templates (`supabase/templates/`) send a token hash, which works in any browser. Supabase's default `?code=` links work too (same browser only).
+- **Emails:** Supabase's built-in sender while developing (only delivers to the project team's addresses, a few per hour). Resend SMTP with a verified domain moves to the end of Phase 1, together with the Vercel deploy.
+- **After login:** `/account` (name, email, password) until workspaces exist. Module 1.4 adds the redirect to onboarding or the user's workspace.
+- **Protection in three layers:** the proxy redirects signed-out visitors (convenience); every private page and action calls `requireUser()`/`getCurrentUser()` (`getClaims()`, never `getSession()`); RLS in the database is the final word.
+- **No account enumeration:** sign-up and forgot-password show the same message whether or not the email is registered, including when Supabase's per-address email limit kicks in (it only triggers for registered addresses). Redirect targets (`?next=`) must be same-site paths (`safeNextPath`).
+- **Passwords:** changing it in account settings needs the current password. Any password change or reset signs out the user's other devices.
+- **Email link types:** `/auth/confirm` accepts only the types the app sends (`signup`, `email`, `recovery`); invite and email-change links are added with those features.
+- **Email-flow e2e tests run in CI only.** CI starts a throwaway local Supabase with a Mailpit inbox; locally those tests are skipped (8 GB RAM, D-016). Fake users never touch the cloud project.
