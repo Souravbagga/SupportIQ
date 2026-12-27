@@ -1,11 +1,30 @@
+import Link from "next/link";
+
+import { SiteHeader } from "@/components/layout/site-header";
+import { Button } from "@/components/ui/button";
+
 export default function HomePage() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-      <h1 className="text-3xl font-semibold tracking-tight">SupportIQ</h1>
-      <p className="max-w-md text-balance text-neutral-600">
-        AI-powered customer support for growing businesses.
-      </p>
-      <p className="text-sm text-neutral-500">In development. Sign-up opens in a later release.</p>
-    </main>
+    <div className="flex flex-1 flex-col bg-canvas">
+      <SiteHeader />
+      <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+        <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          Customer support that answers itself, and hands off when it can&apos;t.
+        </h1>
+        <p className="max-w-xl text-balance text-muted-foreground">
+          SupportIQ gives your business an AI assistant trained on your own help content, a shared
+          inbox for your team, and the reports to see how it&apos;s going.
+        </p>
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
+          <Button asChild size="lg">
+            <Link href="/signup">Get started</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/login">Log in</Link>
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">In development. Accounts open soon.</p>
+      </main>
+    </div>
   );
 }
