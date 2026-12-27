@@ -32,7 +32,8 @@ Multi-tenant AI customer support SaaS (portfolio project). Next.js App Router + 
 pnpm only. Full list in `README.md`.
 
 - `pnpm lint` · `pnpm format:check` · `pnpm typecheck` · `pnpm test` · `pnpm test:e2e` (port 3456): run all of them before saying a change works
-- `pnpm db:start` / `pnpm db:reset` / `pnpm db:test` / `pnpm db:types`: local Supabase (needs Docker)
+- `pnpm db:start` / `pnpm db:reset` / `pnpm db:test` / `pnpm db:types`: local Postgres only, in Docker (D-016)
+- `pnpm db:push`: apply migrations to the linked cloud project; the app itself runs against the cloud project
 
 ## Stack notes (verified against installed versions)
 

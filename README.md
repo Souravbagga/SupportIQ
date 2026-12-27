@@ -16,15 +16,22 @@ Architecture and decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/
 
 - Node.js 24+
 - pnpm (`npm install -g pnpm`, or `corepack enable pnpm` from an admin shell)
-- Docker Desktop (for the local Supabase stack)
+- A Supabase cloud project (the app runs against it)
+- Docker Desktop (only for database tests: runs a local Postgres)
 
 ### Setup
 
 ```bash
 pnpm install
-pnpm db:start                 # starts local Supabase (first run downloads images)
-cp .env.example .env.local    # then fill in the keys printed by `pnpm supabase status`
-pnpm dev                      # http://localhost:3000
+cp .env.example .env.local    # then fill in your Supabase project's URL and keys
+pnpm dev                      # http://localhost:3000 (or the next free port)
+```
+
+Database tests:
+
+```bash
+pnpm db:start                 # local Postgres in Docker (first run downloads the image)
+pnpm db:test
 ```
 
 Full details for every variable: [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
@@ -41,11 +48,12 @@ Full details for every variable: [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
 | `pnpm typecheck`    | Generate route types and run the TypeScript check |
 | `pnpm test`         | Unit and component tests (Vitest)                 |
 | `pnpm test:e2e`     | End-to-end tests (Playwright, port 3456)          |
-| `pnpm db:start`     | Start local Supabase                              |
-| `pnpm db:stop`      | Stop local Supabase                               |
+| `pnpm db:start`     | Start local Postgres (Docker)                     |
+| `pnpm db:stop`      | Stop local Postgres                               |
 | `pnpm db:reset`     | Recreate the local DB from migrations + seed      |
 | `pnpm db:test`      | Database tests (pgTAP, needs the DB running)      |
 | `pnpm db:types`     | Regenerate `src/types/database.ts` from local DB  |
+| `pnpm db:push`      | Apply new migrations to the linked cloud project  |
 
 First-time E2E setup: `pnpm exec playwright install chromium`.
 

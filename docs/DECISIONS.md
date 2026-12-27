@@ -115,3 +115,19 @@ Operations that must be atomic (create workspace + owner membership, accept invi
 ### D-015: Embeddings — Provisional (Phase 3)
 
 OpenAI `text-embedding-3-small` (1536 dimensions), hybrid search (pgvector + Postgres full-text). The embedding model name is stored per chunk, so re-embedding is possible later.
+
+### D-016: Local development without the full Docker stack — Accepted (replaces the local-stack part of D-012)
+
+- The dev machine has 8 GB RAM, too little for the full local Supabase stack (about 2–4 GB).
+- **The app runs against the cloud project `supportiq-dev`.** `.env.local` holds its URL and keys.
+- **Docker runs only Postgres** (`pnpm db:start` = `supabase db start`, about 1 GB) for pgTAP tests (`pnpm db:test`), `pnpm db:reset` and type generation.
+- Migrations are written locally in `supabase/migrations`, tested against local Postgres, then applied to the cloud project with `pnpm db:push` (after a one-time `pnpm supabase link`).
+- Auth emails in development go through the cloud project (Supabase's built-in email until Resend is set up in 1.3), not Mailpit.
+- CI still runs pgTAP on GitHub's runners on every push.
+
+### D-017: Docker optional; deploy at the end of Phase 1 — Accepted
+
+- Docker (local Postgres) is a **development convenience only**: it runs database security tests instantly on the dev machine. GitHub CI runs the same tests on every push, so Docker is never required, and nothing in the live app uses it.
+- The live app = Vercel (website) + the Supabase cloud project (database and login). No Docker files in the project.
+- The first Vercel deploy moves from Module 1.1 to the **end of Phase 1**, when there is login, workspaces and a dashboard worth putting online.
+- Supabase cloud keys are first needed in **Module 1.3** (login). Until then, `.env.local` holds placeholders.

@@ -19,22 +19,44 @@ Rules:
 
 ## Environments
 
-| Environment | Database                               | App                    |
-| ----------- | -------------------------------------- | ---------------------- |
-| Local       | Supabase CLI stack in Docker           | `pnpm dev`             |
-| CI          | Supabase DB in Docker on GitHub runner | Placeholder env values |
-| Dev (cloud) | Supabase project `supportiq-dev`       | Vercel deployment      |
-| Production  | Separate Supabase project (Phase 4)    | Vercel production      |
+| Environment | Database                            | App                    |
+| ----------- | ----------------------------------- | ---------------------- |
+| Local app   | Cloud project `supportiq-dev`       | `pnpm dev`             |
+| Local tests | Postgres only, in Docker (`:54322`) | `pnpm db:test`         |
+| CI          | Postgres in Docker on GitHub runner | Placeholder env values |
+| Dev (cloud) | Cloud project `supportiq-dev`       | Vercel deployment      |
+| Production  | Separate Supabase project (Phase 4) | Vercel production      |
 
-## Local Supabase
+Why not the full local stack: the dev machine has 8 GB RAM (decision D-016).
+
+## Local Postgres (tests only)
 
 ```bash
-pnpm db:start            # start (first run downloads Docker images)
-pnpm supabase status     # print URLs and keys
+pnpm db:start            # Postgres only (first run downloads the image)
+pnpm db:test             # pgTAP tests
+pnpm db:reset            # rebuild from migrations + seed
 pnpm db:stop             # stop
 ```
 
-Local services: API `:54321`, Postgres `:54322`, Studio `:54323`, Mailpit (catches all emails) `:54324`.
+Tip: to stop Docker using too much RAM, create `C:\Users\<you>\.wslconfig` with:
+
+```ini
+[wsl2]
+memory=2GB
+```
+
+then run `wsl --shutdown` and restart Docker Desktop.
+
+## Cloud project
+
+One-time link so the CLI knows which cloud project to use (asks you to log in):
+
+```bash
+pnpm supabase login
+pnpm supabase link --project-ref <your-project-ref>
+```
+
+After that, `pnpm db:push` applies new migrations to the cloud project. The project ref is in your Supabase dashboard URL: `supabase.com/dashboard/project/<project-ref>`.
 
 ## Ports
 
