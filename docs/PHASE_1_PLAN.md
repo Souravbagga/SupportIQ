@@ -23,13 +23,13 @@ No support features yet, and no fake numbers.
 
 ## 2. Prerequisites (your actions before or during 1.1)
 
-| #   | Action                                                                                                                        | Needed by         |
-| --- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| P1  | Enable pnpm: `corepack enable pnpm` (Node 24 is already installed)                                                            | 1.1               |
-| P2  | Install **Docker Desktop** with the WSL2 backend, for the local Supabase stack                                                | 1.1               |
-| P3  | Create a **Supabase** cloud project, `supportiq-dev` (free tier), and keep its URL and keys for `.env.local` / Vercel         | 1.1 (deploy step) |
-| P4  | Connect the GitHub repo to **Vercel** (Hobby plan)                                                                            | 1.1 (deploy step) |
-| P5  | Create a **Resend** account. A verified sending domain is needed only for real emails to other people; locally we use Mailpit | 1.3 / 1.4         |
+| #   | Action                                                                                                                        | Needed by      |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| P1  | Enable pnpm: `corepack enable pnpm` (Node 24 is already installed)                                                            | 1.1            |
+| P2  | Install **Docker Desktop** with the WSL2 backend, for the local Supabase stack                                                | 1.1            |
+| P3  | Create a **Supabase** cloud project, `supportiq-dev` (free tier), and keep its URL and keys for `.env.local` / Vercel         | 1.3            |
+| P4  | Connect the GitHub repo to **Vercel** (Hobby plan)                                                                            | End of Phase 1 |
+| P5  | Create a **Resend** account. A verified sending domain is needed only for real emails to other people; locally we use Mailpit | 1.3 / 1.4      |
 
 There's no OpenAI key in Phase 1. A production Supabase project comes later (Phase 4).
 
@@ -37,13 +37,13 @@ There's no OpenAI key in Phase 1. A production Supabase project comes later (Pha
 
 ## 3. Feature breakdown
 
-| Module                         | Features                                                                                                                                                                                                                                           |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1.1 Project setup**          | Next.js (App Router, TS strict, `src/`), Tailwind v4, ESLint + Prettier, env validation, Supabase CLI + local stack, Supabase clients, type generation, Vitest, Playwright, pgTAP, GitHub Actions CI, first Vercel deploy, README + ENVIRONMENT.md |
-| **1.2 Design system**          | Design tokens (color, type, spacing, radius, shadow), shadcn/ui primitives restyled, app shell (sidebar, topbar, page header), shared states (empty, error, skeleton), form field pattern (RHF + Zod), toasts, internal `/dev/ui` showcase page    |
-| **1.3 Authentication**         | Sign up with email confirmation, login, logout, forgot and reset password, auth callback, protected routes via proxy + server checks, profile row creation, account settings (name, password)                                                      |
-| **1.4 Multi-tenant workspace** | Tenancy schema + RLS, create-workspace RPC, workspace routes `/w/[slug]`, workspace switcher, workspace settings (general), members list, role changes, remove member, invitations (create, email, accept, revoke, expire), ownership rules        |
-| **1.5 Onboarding**             | Multi-step flow: profile → business details → create workspace → invite team (optional) → support basics (timezone, business hours, brand color) → dashboard with an honest getting-started checklist. Resumable.                                  |
+| Module                         | Features                                                                                                                                                                                                                                        |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1.1 Project setup**          | Next.js (App Router, TS strict, `src/`), Tailwind v4, ESLint + Prettier, env validation, Supabase CLI + local stack, Supabase clients, type generation, Vitest, Playwright, pgTAP, GitHub Actions CI, README + ENVIRONMENT.md                   |
+| **1.2 Design system**          | Design tokens (color, type, spacing, radius, shadow), shadcn/ui primitives restyled, app shell (sidebar, topbar, page header), shared states (empty, error, skeleton), form field pattern (RHF + Zod), toasts, internal `/dev/ui` showcase page |
+| **1.3 Authentication**         | Sign up with email confirmation, login, logout, forgot and reset password, auth callback, protected routes via proxy + server checks, profile row creation, account settings (name, password)                                                   |
+| **1.4 Multi-tenant workspace** | Tenancy schema + RLS, create-workspace RPC, workspace routes `/w/[slug]`, workspace switcher, workspace settings (general), members list, role changes, remove member, invitations (create, email, accept, revoke, expire), ownership rules     |
+| **1.5 Onboarding**             | Multi-step flow: profile → business details → create workspace → invite team (optional) → support basics (timezone, business hours, brand color) → dashboard with an honest getting-started checklist. Resumable.                               |
 
 ---
 
@@ -177,7 +177,7 @@ Each step ends with a working, committed state. A module is done only when its t
 5. Type generation script, `pnpm db:types` → `src/types/database.ts`.
 6. Vitest config plus one sample test. Playwright config plus a smoke test. A pgTAP folder plus a sample test.
 7. GitHub Actions CI: install → lint → typecheck → unit tests → `supabase start` → `supabase test db` → build. (E2E gets added to CI in 1.3.)
-8. Link Vercel to the cloud dev Supabase project and deploy the placeholder page.
+8. ~~Link Vercel and deploy the placeholder page.~~ Moved to the end of Phase 1 (nothing worth deploying yet).
 9. Write `README.md` and `docs/ENVIRONMENT.md`.
 
 ### Module 1.2 — Design system
@@ -241,7 +241,7 @@ Each step ends with a working, committed state. A module is done only when its t
 
 - [ ] App runs locally from the README instructions on a clean machine
 - [ ] CI is green: lint, typecheck, unit, component, pgTAP, E2E, build
-- [ ] Deployed to Vercel against the cloud dev Supabase project
+- [ ] Deployed to Vercel against the cloud dev Supabase project (last step of the phase)
 - [ ] Design tokens and components in place; `/dev/ui` shows all their states
 - [ ] Sign up, confirm email, login, logout, forgot/reset password all work with real email delivery (Mailpit locally, Resend deployed)
 - [ ] Signed-out users can't reach `/onboarding` or `/w/*`. Non-members get 404 on other workspaces.
