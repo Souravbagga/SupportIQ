@@ -26,7 +26,7 @@ export function ProfileForm({ fullName, email }: ProfileFormProps) {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-4">
+    <form method="post" onSubmit={onSubmit} noValidate className="grid gap-4">
       {formError ? <FormAlert>{formError}</FormAlert> : null}
       <FormField label="Full name" error={form.formState.errors.fullName?.message}>
         {(control) => <Input autoComplete="name" {...control} {...form.register("fullName")} />}

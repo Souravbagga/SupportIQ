@@ -33,7 +33,7 @@ export function LogInForm() {
   const { errors } = form.formState;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-4">
+    <form method="post" onSubmit={onSubmit} noValidate className="grid gap-4">
       {formError ? (
         <FormAlert>{formError}</FormAlert>
       ) : linkError ? (

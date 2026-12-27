@@ -26,7 +26,7 @@ export function ChangePasswordForm() {
   const { errors } = form.formState;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-4">
+    <form method="post" onSubmit={onSubmit} noValidate className="grid gap-4">
       {formError ? <FormAlert>{formError}</FormAlert> : null}
       <FormField label="Current password" error={errors.currentPassword?.message}>
         {(control) => (

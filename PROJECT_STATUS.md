@@ -40,7 +40,8 @@ _Last updated: 2026-12-27_
   - Tests: 53 unit/component tests; 21 pgTAP tests for `profiles`; 26 Playwright tests locally (+ 3 email-flow tests that run in CI only, against a throwaway Supabase with Mailpit)
 - **Review of modules 1.1–1.3** (2026-12-27), own review plus an independent security review:
   - Fixed: forgot-password and sign-up could reveal whether an email has an account (per-address rate limit); form crash when the server can't be reached; trigger functions moved to the non-exposed `private` schema; `avatar_url` locked down (https only, not user-writable yet)
-  - Added: current password required to change it; other devices signed out after a password change or reset; confirm links limited to the types the app sends; error page and 404 page; security headers (no framing, nosniff, referrer and permissions policies); page title template; neutral header placeholder (no "Log in" flash for signed-in users)
+  - Added: current password required to change it; other devices signed out after a password change or reset; confirm links limited to the types the app sends; error page and 404 page; security headers (no framing, nosniff, referrer and permissions policies); page title template; neutral header placeholder (no "Log in" flash for signed-in users); submit buttons stay disabled until the page is ready and forms use POST, so a very early submit can't wipe input or put it in the URL
+  - CI: the real email flows (sign up → confirm → log in, forgot → reset) pass against the throwaway Supabase
   - Docs: `.env.example` and ENVIRONMENT.md now describe the cloud setup (D-016); Site URL must change at deploy
 
 ## Phase 1 progress

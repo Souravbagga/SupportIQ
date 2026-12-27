@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { formReady } from "./helpers/forms";
+
 // Form behavior and route protection that need no auth server, so these run
 // everywhere. The full email flows are in auth-flow.spec.ts (CI only).
 
@@ -21,6 +23,7 @@ test("log in shows validation errors when submitted empty", async ({ page }) => 
 
 test("sign up checks the fields before sending anything", async ({ page }) => {
   await page.goto("/signup");
+  await formReady(page, "Create account");
   await page.getByLabel("Full name").fill("Ada Lovelace");
   await page.getByLabel("Work email").fill("not-an-email");
   await page.getByLabel("Password").fill("short");

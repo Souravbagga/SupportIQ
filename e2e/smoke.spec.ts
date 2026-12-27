@@ -26,6 +26,8 @@ test("public pages have no serious accessibility issues", async ({ page }) => {
   for (const path of ["/", "/login", "/signup", "/forgot-password", "/reset-password"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // Submit buttons start disabled until the page is ready; scan the ready page.
+    await expect(page.locator('button[type="submit"]:disabled')).toHaveCount(0);
     await expectNoSeriousA11yIssues(page);
   }
 });

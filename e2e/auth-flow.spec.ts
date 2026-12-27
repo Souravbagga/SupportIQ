@@ -1,5 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
 
+import { formReady } from "./helpers/forms";
 import { getAuthLink } from "./helpers/mailpit";
 
 // The full sign-up and password-reset journeys, with real emails caught by
@@ -28,6 +29,7 @@ function uniqueEmail(label: string) {
 
 async function signUpAndConfirm(page: Page, email: string, fullName = "Ada Lovelace") {
   await page.goto("/signup");
+  await formReady(page, "Create account");
   await field(page, "Full name").fill(fullName);
   await field(page, "Work email").fill(email);
   await field(page, "Password").fill(PASSWORD);
@@ -44,6 +46,7 @@ async function logOut(page: Page) {
 }
 
 async function logIn(page: Page, email: string, password: string) {
+  await formReady(page, "Log in");
   await field(page, "Email").fill(email);
   await field(page, "Password").fill(password);
   await page.getByRole("button", { name: "Log in" }).click();
@@ -57,6 +60,7 @@ test("sign up, confirm by email, edit profile, log out and back in", async ({ pa
   await expect(field(page, "Full name")).toHaveValue("Ada Lovelace");
   await expect(field(page, "Email")).toHaveValue(email);
 
+  await formReady(page, "Change password");
   await field(page, "Full name").fill("Ada King");
   await page.getByRole("button", { name: "Save name" }).click();
   await expect(text(page, "Name saved.")).toBeVisible();
@@ -103,6 +107,7 @@ test("forgot password: reset by email, then log in with the new password", async
   await logOut(page);
 
   await page.getByRole("link", { name: "Forgot password?" }).click();
+  await formReady(page, "Send reset link");
   await field(page, "Email").fill(email);
   await page.getByRole("button", { name: "Send reset link" }).click();
   const sent = text(page, /we.ve sent a\s+link/);
@@ -113,6 +118,7 @@ test("forgot password: reset by email, then log in with the new password", async
 
   await page.goto(await getAuthLink(email, /reset/i));
   await expect(page).toHaveURL(/\/reset-password$/);
+  await formReady(page, "Set new password");
   await field(page, "New password", { exact: true }).fill("second-password-2");
   await field(page, "Repeat new password").fill("second-password-2");
   await page.getByRole("button", { name: "Set new password" }).click();

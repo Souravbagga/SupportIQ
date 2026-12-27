@@ -1,7 +1,10 @@
+"use client";
+
 import { LoaderCircle } from "lucide-react";
 import type { ComponentProps } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type SubmitButtonProps = Omit<ComponentProps<typeof Button>, "type"> & {
   pending: boolean;
@@ -9,7 +12,10 @@ type SubmitButtonProps = Omit<ComponentProps<typeof Button>, "type"> & {
   pendingLabel?: string;
 };
 
-/** A form's submit button that shows a spinner and blocks double submits. */
+/**
+ * A form's submit button: disabled until the page's JavaScript is ready, then
+ * shows a spinner and blocks double submits while the form is sending.
+ */
 export function SubmitButton({
   pending,
   pendingLabel,
@@ -17,8 +23,9 @@ export function SubmitButton({
   disabled,
   ...props
 }: SubmitButtonProps) {
+  const hydrated = useHydrated();
   return (
-    <Button type="submit" disabled={pending || disabled} aria-disabled={pending} {...props}>
+    <Button type="submit" disabled={!hydrated || pending || disabled} {...props}>
       {pending ? (
         <LoaderCircle className="animate-spin" data-icon="inline-start" aria-hidden="true" />
       ) : null}
