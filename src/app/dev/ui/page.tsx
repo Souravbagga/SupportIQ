@@ -37,7 +37,7 @@ import {
 } from "./_components/interactive-demos";
 import { ShowcaseSection } from "./_components/showcase-section";
 
-export const metadata: Metadata = { title: "Design system · SupportIQ" };
+export const metadata: Metadata = { title: "Design system" };
 
 // Sample rows for the preview only; real tickets arrive in Phase 2.
 const sampleTickets = [

@@ -12,7 +12,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 
 import { UserMenuItemsDemo } from "../_components/interactive-demos";
 
-export const metadata: Metadata = { title: "App layout preview · SupportIQ" };
+export const metadata: Metadata = { title: "App layout preview" };
 
 // Navigation as it will look in the real app. Features not built yet are marked "Soon".
 const nav: NavSection[] = [

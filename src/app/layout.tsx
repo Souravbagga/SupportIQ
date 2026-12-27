@@ -17,7 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SupportIQ",
+  // Pages set a short title ("Log in"); the template adds the product name.
+  title: { default: "SupportIQ", template: "%s · SupportIQ" },
   description: "AI-powered customer support for growing businesses.",
 };
 
