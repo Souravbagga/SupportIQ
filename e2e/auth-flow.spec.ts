@@ -5,6 +5,8 @@ import { getAuthLink } from "./helpers/mailpit";
 // The full sign-up and password-reset journeys, with real emails caught by
 // Mailpit. They need the local Supabase stack, so they run in CI only (D-019).
 test.skip(!process.env.E2E_SUPABASE, "Needs the local Supabase stack (runs in CI)");
+// Each test waits for real emails, so allow more than the default 30 seconds.
+test.describe.configure({ timeout: 90_000 });
 // One browser is enough: these create users and send emails.
 test.skip(({ isMobile }) => isMobile, "Desktop only");
 
@@ -103,7 +105,11 @@ test("forgot password: reset by email, then log in with the new password", async
   await page.getByRole("link", { name: "Forgot password?" }).click();
   await field(page, "Email").fill(email);
   await page.getByRole("button", { name: "Send reset link" }).click();
-  await expect(text(page, /we.ve sent a\s+link/)).toBeVisible();
+  const sent = text(page, /we.ve sent a\s+link/);
+  await sent.waitFor({ timeout: 10_000 }).catch(() => {});
+  // If the message is missing, report what the page showed instead.
+  const shown = await page.getByRole("main").filter({ visible: true }).innerText();
+  await expect(sent, `Forgot-password page showed: ${shown}`).toBeVisible();
 
   await page.goto(await getAuthLink(email, /reset/i));
   await expect(page).toHaveURL(/\/reset-password$/);
