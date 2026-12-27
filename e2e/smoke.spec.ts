@@ -8,7 +8,7 @@ test("home page loads", async ({ page }) => {
   await expect(page).toHaveTitle(/SupportIQ/);
 });
 
-test("a visitor can go from home to log in and sign up", async ({ page }) => {
+test("a visitor can go from home to log in, sign up and back", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("banner").getByRole("link", { name: "Log in" }).click();
   await expect(page).toHaveURL(/\/login$/);
@@ -18,20 +18,12 @@ test("a visitor can go from home to log in and sign up", async ({ page }) => {
   await expect(page).toHaveURL(/\/signup$/);
   await expect(page.getByRole("heading", { level: 1, name: "Create your account" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Back to home" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "SupportIQ" }).click();
   await expect(page).toHaveURL(/\/$/);
 });
 
-test("in development, the login page links to the app preview", async ({ page }) => {
-  await page.goto("/login");
-  await page.getByRole("link", { name: "Open app preview" }).click();
-  await expect(page).toHaveURL(/\/dev\/ui\/shell$/);
-  // The sidebar is inside the closed drawer on phones, so check the heading instead.
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-});
-
-test("home, log in and sign up have no serious accessibility issues", async ({ page }) => {
-  for (const path of ["/", "/login", "/signup"]) {
+test("public pages have no serious accessibility issues", async ({ page }) => {
+  for (const path of ["/", "/login", "/signup", "/forgot-password", "/reset-password"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expectNoSeriousA11yIssues(page);

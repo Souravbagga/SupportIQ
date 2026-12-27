@@ -9,11 +9,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Placeholder values: enough to build and run pages that don't call Supabase.
+# Placeholders until the app job starts its own local Supabase (then real local keys).
 env:
   NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
-  NEXT_PUBLIC_APP_URL: http://localhost:3000
+  # The port Playwright serves the app on; also the local Supabase site_url.
+  NEXT_PUBLIC_APP_URL: http://localhost:3456
   SUPABASE_SECRET_KEY: ci-placeholder
   ENABLE_DEV_UI: "1"
 
@@ -33,9 +34,24 @@ jobs:
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm test
+      # A throwaway Supabase (database, auth, Mailpit inbox) so the e2e tests can
+      # sign up and click real email links. Never the cloud project (D-019).
+      - name: Start local Supabase
+        run: pnpm supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+      - name: Point the app at local Supabase
+        run: |
+          pnpm -s supabase status -o env \
+            --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
+            --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+            --override-name auth.secret_key=SUPABASE_SECRET_KEY \
+            | grep -E '^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY|SUPABASE_SECRET_KEY)=' \
+            | sed -E 's/^([A-Z_]+)="(.*)"$/\1=\2/' >> "$GITHUB_ENV"
+      # Built after the step above, because NEXT_PUBLIC_* values are baked in at build time.
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+        env:
+          E2E_SUPABASE: "1"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
