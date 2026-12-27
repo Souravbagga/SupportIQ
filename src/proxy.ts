@@ -1,14 +1,46 @@
-import type { NextRequest } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 
+import {
+  AFTER_LOGIN_PATH,
+  isProtectedPath,
+  isSignedOutOnlyPath,
+  loginPathFor,
+} from "@/features/auth/paths";
 import { updateSession } from "@/lib/supabase/proxy";
 
 /**
- * Runs before every matched request (Next 16's replacement for middleware).
- * Currently: keep the Supabase session fresh. Auth redirects come in Module 1.3.
+ * Runs before every matched request (Next 16's replacement for middleware):
+ * 1. keeps the Supabase session fresh;
+ * 2. sends signed-out visitors from private pages to log in, and signed-in
+ *    users away from log in / sign up.
+ *
+ * This is a convenience, not the security boundary: every private page and
+ * Server Action checks the user again on the server (requireUser), and the
+ * database enforces Row Level Security.
  */
 export async function proxy(request: NextRequest) {
-  const { response } = await updateSession(request);
+  const { response, claims } = await updateSession(request);
+  const { pathname, search } = request.nextUrl;
+  const signedIn = Boolean(claims) && !claims?.is_anonymous;
+
+  if (!signedIn && isProtectedPath(pathname)) {
+    return redirectKeepingCookies(request, response, loginPathFor(pathname, search));
+  }
+  if (signedIn && isSignedOutOnlyPath(pathname) && request.method === "GET") {
+    return redirectKeepingCookies(request, response, AFTER_LOGIN_PATH);
+  }
   return response;
+}
+
+/** A redirect that still carries any refreshed session cookies and no-cache headers. */
+function redirectKeepingCookies(request: NextRequest, from: NextResponse, path: string) {
+  const redirect = NextResponse.redirect(new URL(path, request.url));
+  for (const cookie of from.cookies.getAll()) redirect.cookies.set(cookie);
+  for (const header of ["cache-control", "expires", "pragma"]) {
+    const value = from.headers.get(header);
+    if (value) redirect.headers.set(header, value);
+  }
+  return redirect;
 }
 
 export const config = {

@@ -7,8 +7,8 @@ import { publicEnv } from "@/lib/env";
  * Refreshes the Supabase session for an incoming request and returns the
  * response to send, carrying any updated auth cookies.
  *
- * Called from `src/proxy.ts`. Route protection (redirecting signed-out users)
- * is added in Module 1.3; for now this only keeps sessions fresh.
+ * Called from `src/proxy.ts`, which also uses the returned claims to redirect
+ * signed-out visitors away from private pages.
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
