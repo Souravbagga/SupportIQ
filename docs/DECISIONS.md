@@ -131,3 +131,14 @@ OpenAI `text-embedding-3-small` (1536 dimensions), hybrid search (pgvector + Pos
 - The live app = Vercel (website) + the Supabase cloud project (database and login). No Docker files in the project.
 - The first Vercel deploy moves from Module 1.1 to the **end of Phase 1**, when there is login, workspaces and a dashboard worth putting online.
 - Supabase cloud keys are first needed in **Module 1.3** (login). Until then, `.env.local` holds placeholders.
+
+### D-018: Visual design foundations — Accepted
+
+- **Look:** clean, calm, professional (references: Linear, Intercom, Stripe). Light theme only for now; dark mode is Stretch (D-010).
+- **Font:** Geist Sans for the interface, Geist Mono for IDs and code (loaded by `next/font`, no external requests).
+- **Colors:** one brand color (indigo, `--primary`), very slightly cool grays, four status colors (success, warning, destructive, info). All defined once as CSS variables in `src/app/globals.css`; changing the brand color is a one-line edit.
+- **Accessibility:** text colors meet WCAG AA contrast. An automated axe check runs on the design previews in CI, and it already caught and fixed 7 low-contrast elements.
+- **Components:** shadcn/ui "radix-nova" style (D-008). Generated files live in `src/components/ui/` and are ours to edit. Shared building blocks are in `src/components/shared/`, the app layout in `src/components/layout/`.
+- **Tooling notes:** shadcn's `cn` package (by the shadcn author) replaces `clsx` + `tailwind-merge`. The `shadcn` package is a dev dependency because `globals.css` imports its CSS helpers at build time.
+- **Navigation icons are referenced by name** (`nav-icons.ts`), because Server Components can't pass icon components to the client sidebar.
+- **Design previews:** `/dev/ui` (all components) and `/dev/ui/shell` (app layout) exist in development and CI only, and return 404 in production.

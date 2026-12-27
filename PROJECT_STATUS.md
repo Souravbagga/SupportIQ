@@ -5,8 +5,8 @@ _Last updated: 2026-12-27_
 ## Current state
 
 - **Phase:** 1, Foundation
-- **Module:** 1.2 Design system, **in progress**
-- **Next step:** Finish 1.2. The user reviews it in the browser. Then Module 1.3 (login), which needs the Supabase cloud keys in `.env.local`
+- **Module:** 1.2 Design system, **built and tested, waiting for your review in the browser**
+- **Next step:** User reviews the landing page, /login, /signup, /dev/ui and /dev/ui/shell on their own dev server. After approval: Module 1.3 (login), which needs the Supabase cloud keys in `.env.local`
 
 ## Done
 
@@ -22,12 +22,21 @@ _Last updated: 2026-12-27_
   - Docs: README, ENVIRONMENT.md, CLAUDE.md commands
   - Vercel deploy moved to the end of Phase 1 (D-017)
 
+- **Module 1.2 Design system** (built 2026-12-27, awaiting review):
+  - Design tokens in `src/app/globals.css`: indigo brand, cool grays, status colors, Geist fonts, radius and shadow scale (D-018)
+  - 19 shadcn/ui components in `src/components/ui/` (Radix based), badge gains success/warning/info styles
+  - Shared: `PageHeader`, `EmptyState`, `ErrorState`, `ListSkeleton`, `FormField` (React Hook Form + Zod), `ConfirmDialog`
+  - Layout: `AppShell` (collapsible sidebar, mobile drawer, skip link), `SidebarNav` (unbuilt features shown as "Soon"), `UserMenu`, `WorkspaceBadge`
+  - Previews: `/dev/ui`, `/dev/ui/shell` (404 in production)
+  - Public pages: landing page with a top bar (Log in / Sign up), plus `/login` and `/signup` placeholders that say accounts are "Coming soon" and link to the app preview in development
+  - Tests: 24 unit/component tests; 16 Playwright tests incl. axe accessibility checks on desktop + mobile
+
 ## Phase 1 progress
 
 | Module                     | Status      |
 | -------------------------- | ----------- |
 | 1.1 Project setup          | Done        |
-| 1.2 Design system          | In progress |
+| 1.2 Design system          | In review   |
 | 1.3 Authentication         | Not started |
 | 1.4 Multi-tenant workspace | Not started |
 | 1.5 Onboarding             | Not started |
