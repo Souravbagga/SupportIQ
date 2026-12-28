@@ -1,5 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
 
+import { PASSWORD, field, logIn, submitSignUpAndConfirm, text, uniqueEmail } from "./helpers/auth";
 import { formReady } from "./helpers/forms";
 import { getAuthLink } from "./helpers/mailpit";
 
@@ -11,33 +12,11 @@ test.describe.configure({ timeout: 90_000 });
 // One browser is enough: these create users and send emails.
 test.skip(({ isMobile }) => isMobile, "Desktop only");
 
-const PASSWORD = "first-password-1";
-
-// Next keeps recently visited pages mounted but hidden (instant back/forward),
-// so the same label can exist twice. Only match what's on screen.
-function field(page: Page, label: string, options?: { exact?: boolean }) {
-  return page.getByLabel(label, options).filter({ visible: true });
-}
-
-function text(page: Page, content: string | RegExp) {
-  return page.getByText(content).filter({ visible: true });
-}
-
-function uniqueEmail(label: string) {
-  return `e2e-${label}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
-}
-
 async function signUpAndConfirm(page: Page, email: string, fullName = "Ada Lovelace") {
   await page.goto("/signup");
-  await formReady(page, "Create account");
-  await field(page, "Full name").fill(fullName);
-  await field(page, "Work email").fill(email);
-  await field(page, "Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(text(page, "Check your email")).toBeVisible();
-
-  await page.goto(await getAuthLink(email, /confirm/i));
-  await expect(page).toHaveURL(/\/account$/);
+  await submitSignUpAndConfirm(page, email, fullName);
+  // A new account has no workspace yet, so it lands on creating one.
+  await expect(page).toHaveURL(/\/onboarding$/);
 }
 
 async function logOut(page: Page) {
@@ -45,16 +24,10 @@ async function logOut(page: Page) {
   await expect(page).toHaveURL(/\/login$/);
 }
 
-async function logIn(page: Page, email: string, password: string) {
-  await formReady(page, "Log in");
-  await field(page, "Email").fill(email);
-  await field(page, "Password").fill(password);
-  await page.getByRole("button", { name: "Log in" }).click();
-}
-
 test("sign up, confirm by email, edit profile, log out and back in", async ({ page }) => {
   const email = uniqueEmail("signup");
   await signUpAndConfirm(page, email);
+  await page.goto("/account");
 
   // The profile row was created by the database trigger with the sign-up name.
   await expect(field(page, "Full name")).toHaveValue("Ada Lovelace");
@@ -77,18 +50,18 @@ test("sign up, confirm by email, edit profile, log out and back in", async ({ pa
   await page.getByRole("button", { name: "Change password" }).click();
   await expect(text(page, /Password updated/)).toBeVisible();
 
-  // Signed in: log in and sign up redirect to the account page.
+  // Signed in: log in redirects to the app (onboarding, with no workspace yet).
   await page.goto("/login");
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(/\/onboarding$/);
 
   await logOut(page);
   await page.goto("/account");
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Faccount$/);
 
   await logIn(page, email, "wrong-password");
   await expect(text(page, "Email or password is incorrect.")).toBeVisible();
   await logIn(page, email, "changed-password-3");
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(/\/onboarding$/);
 });
 
 test("log in returns to the page the visitor asked for", async ({ page }) => {
@@ -129,5 +102,5 @@ test("forgot password: reset by email, then log in with the new password", async
   await logIn(page, email, PASSWORD);
   await expect(text(page, "Email or password is incorrect.")).toBeVisible();
   await logIn(page, email, "second-password-2");
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(/\/onboarding$/);
 });

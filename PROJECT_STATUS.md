@@ -1,13 +1,13 @@
 # Project Status
 
-_Last updated: 2026-12-27_
+_Last updated: 2026-12-28_
 
 ## Current state
 
 - **Phase:** 1, Foundation
-- **Module:** 1.3 Authentication, **connected to the Supabase cloud project `supportiq` (2026-12-28); user is testing**
+- **Module:** 1.4 Multi-tenant workspaces, **built 2026-12-28, awaiting review**; its migration is not yet on the cloud project (`pnpm db:push`)
 - **Plan (agreed 2026-12-27):** build the app first, then one design pass over every screen (after researching similar products for a distinct look). Each module is tested against the real Supabase project before the next one starts.
-- **Next step:** user finishes the browser test list (name change, log out/in, password change, forgot password). Then Module 1.4 (workspaces).
+- **Next step:** user reviews 1.4, runs `pnpm db:push`, tests in the browser. Then Module 1.5 (onboarding).
 
 ## Done
 
@@ -32,7 +32,7 @@ _Last updated: 2026-12-27_
   - Public pages: landing page with a top bar (Log in / Sign up)
   - Tests: 24 unit/component tests; 16 Playwright tests incl. axe accessibility checks on desktop + mobile
 
-- **Module 1.3 Authentication** (built 2026-12-27, awaiting review):
+- **Module 1.3 Authentication** (completed 2026-12-28, tested by the user against the cloud project):
   - Database: `profiles` table, sign-up trigger, RLS (own row only), column privileges; 16 pgTAP tests ([docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md)); generated types in `src/types/database.ts`
   - Pages: `/signup` (then "check your email"), `/login`, `/forgot-password`, `/reset-password`, `/account` (name + password); `/auth/confirm` handles email links; log out from the top bar
   - Code: `src/features/auth/` (schemas, actions, queries, paths, errors, form components); `src/proxy.ts` redirects signed-out visitors; pages and actions check again with `requireUser()`
@@ -45,14 +45,22 @@ _Last updated: 2026-12-27_
   - CI: the real email flows (sign up → confirm → log in, forgot → reset) pass against the throwaway Supabase
   - Docs: `.env.example` and ENVIRONMENT.md now describe the cloud setup (D-016); Site URL must change at deploy
 
+- **Module 1.4 Multi-tenant workspaces** (built 2026-12-28, awaiting review):
+  - Database: `workspaces`, `workspace_members`, `workspace_invitations`, role enum, owner guard, RLS on all three, teammates' profiles readable; functions for create, slug check, members list, invitations and ownership transfer; 66 pgTAP tests ([docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md))
+  - Pages: `/app` (opens the last or first workspace, else onboarding), `/onboarding` (basic create-workspace form; the full flow is 1.5), `/w/[slug]` (sidebar with workspace switcher, honest dashboard), `/w/[slug]/settings` (name, address, time zone, brand colour, website; read-only for agents), `/w/[slug]/settings/members` (invite link, roles, remove, leave, make owner, pending invites with revoke / new link), `/invite/[token]` (signed out, wrong account, expired, used, accept)
+  - `/account` lists your workspaces; the top bar has "Open app"; sign-up from an invite link returns to the invite after confirming the email
+  - Code: `src/features/workspaces/` (roles, slug, schemas, time zones, queries, actions, components), `src/lib/db-errors.ts`, `src/lib/run-action.ts`, `src/components/ui/native-select.tsx`
+  - Decisions: D-020 (invite links instead of emails until Resend, hashed tokens, no service role)
+  - Tests: 93 unit/component tests; 66 + 23 pgTAP tests; Playwright: signed-out checks pass locally, and a CI-only journey (create workspace → invite → sign up from the link → join as agent → limits → promote) plus an outsider-gets-404 test
+
 ## Phase 1 progress
 
 | Module                     | Status      |
 | -------------------------- | ----------- |
 | 1.1 Project setup          | Done        |
 | 1.2 Design system          | Done        |
-| 1.3 Authentication         | In review   |
-| 1.4 Multi-tenant workspace | Not started |
+| 1.3 Authentication         | Done        |
+| 1.4 Multi-tenant workspace | In review   |
 | 1.5 Onboarding             | Not started |
 | Deploy to Vercel           | Not started |
 

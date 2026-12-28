@@ -7,7 +7,13 @@ import { formReady } from "./helpers/forms";
 
 test("signed-out visitors are sent from private pages to log in", async ({ page }) => {
   await page.goto("/account");
+  await expect(page).toHaveURL(/\/login\?next=%2Faccount$/);
+
+  await page.goto("/app");
   await expect(page).toHaveURL(/\/login$/);
+
+  await page.goto("/onboarding");
+  await expect(page).toHaveURL(/\/login\?next=%2Fonboarding$/);
 
   await page.goto("/w/acme/tickets?status=open");
   await expect(page).toHaveURL(/\/login\?next=%2Fw%2Facme%2Ftickets%3Fstatus%3Dopen$/);

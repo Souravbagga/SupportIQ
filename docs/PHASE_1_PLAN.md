@@ -201,6 +201,8 @@ Each step ends with a working, committed state. A module is done only when its t
 
 ### Module 1.4 — Multi-tenant workspace
 
+> Built 2026-12-28 with three changes, recorded in D-020: invites are copyable links until Resend is set up, no service-role key is needed, and `/invite/[token]` works signed out. Business hours editing moved to 1.5.
+
 1. Migration: enum, `workspaces`, `workspace_members`, `workspace_invitations`, helpers, RPCs, owner guard, RLS.
 2. pgTAP isolation suite (see section 8) **before** any UI.
 3. `/w/[slug]` layout with the membership check, plus the workspace switcher (lists the user's workspaces; "create workspace" links to the creation step).

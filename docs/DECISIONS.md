@@ -148,9 +148,18 @@ OpenAI `text-embedding-3-small` (1536 dimensions), hybrid search (pgvector + Pos
 - **Email/password only** in Phase 1, with email confirmation. Forms use React Hook Form + Zod in the browser; the Server Actions validate again with the same schemas (`src/features/auth/schemas.ts`).
 - **Email links** go to `/auth/confirm`. Our email templates (`supabase/templates/`) send a token hash, which works in any browser. Supabase's default `?code=` links work too (same browser only).
 - **Emails:** Supabase's built-in sender while developing (only delivers to the project team's addresses, a few per hour). Resend SMTP with a verified domain moves to the end of Phase 1, together with the Vercel deploy.
-- **After login:** `/account` (name, email, password) until workspaces exist. Module 1.4 adds the redirect to onboarding or the user's workspace.
+- **After login:** `/app`, which opens the last workspace used, else the first one, else `/onboarding` (Module 1.4, D-020).
 - **Protection in three layers:** the proxy redirects signed-out visitors (convenience); every private page and action calls `requireUser()`/`getCurrentUser()` (`getClaims()`, never `getSession()`); RLS in the database is the final word.
 - **No account enumeration:** sign-up and forgot-password show the same message whether or not the email is registered, including when Supabase's per-address email limit kicks in (it only triggers for registered addresses). Redirect targets (`?next=`) must be same-site paths (`safeNextPath`).
 - **Passwords:** changing it in account settings needs the current password. Any password change or reset signs out the user's other devices.
 - **Email link types:** `/auth/confirm` accepts only the types the app sends (`signup`, `email`, `recovery`); invite and email-change links are added with those features.
 - **Email-flow e2e tests run in CI only.** CI starts a throwaway local Supabase with a Mailpit inbox; locally those tests are skipped (8 GB RAM, D-016). Fake users never touch the cloud project.
+
+### D-020: Workspaces and invitations — Accepted
+
+- **URLs:** every workspace page lives under `/w/<slug>`. Someone who isn't a member gets the same 404 as for a workspace that doesn't exist. `/app` picks where to go after login; a `siq_ws` cookie remembers the last workspace (only a hint: membership is checked every time).
+- **Invites are links for now.** An owner or admin creates an invite for an email and role and copies the link to send it themselves. Emailing invites comes with Resend at the end of Phase 1. The link holds a random 256-bit token; the database stores only its SHA-256 hash, so a leaked database can't be used to join. Links work once, for that email only, and expire after 7 days. Creating a new link for the same email cancels the old one.
+- **No service-role key for invites** (the plan expected one): `get_invitation` and `accept_invitation` are `SECURITY DEFINER` functions that look up the hash themselves, so the app keeps using the user's own client (D-013).
+- **`/invite/<token>` works signed out:** it shows the workspace and offers log in or sign up. After sign-up, the confirmation link returns to the invite (a short-lived cookie scoped to `/auth/confirm` carries the way back, since our email links don't).
+- **Ownership:** a workspace always has at least one owner (database trigger). Owners can't be demoted or removed directly; ownership moves with "Make owner", which turns the old owner into an admin.
+- **Business hours** are stored now but edited in Module 1.5 (onboarding).
