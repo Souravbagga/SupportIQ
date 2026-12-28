@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 
 import { requestPasswordReset } from "../actions";
 import { type ForgotPasswordInput, forgotPasswordSchema } from "../schemas";
-import { useActionForm } from "./use-action-form";
+import { useActionForm } from "@/lib/use-action-form";
 
 export function ForgotPasswordForm() {
   const [sentTo, setSentTo] = useState<string | null>(null);

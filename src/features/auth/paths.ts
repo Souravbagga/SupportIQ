@@ -3,12 +3,15 @@
  * Plain functions (no server imports) so the proxy and tests can use them.
  */
 
-/** Signed-in home until workspaces exist (Module 1.4 adds the workspace redirect). */
-export const AFTER_LOGIN_PATH = "/account";
+/**
+ * Signed-in home. /app picks the workspace to open (last used, else the
+ * first) or sends people without one to create it.
+ */
+export const AFTER_LOGIN_PATH = "/app";
 export const LOGIN_PATH = "/login";
 
 /** Routes that need a signed-in user. Server code checks again (requireUser). */
-const PROTECTED_PREFIXES = ["/account", "/onboarding", "/w"];
+const PROTECTED_PREFIXES = ["/account", "/app", "/onboarding", "/w"];
 
 /** Pages only for signed-out visitors; signed-in users are sent on. */
 const SIGNED_OUT_ONLY = ["/login", "/signup"];
@@ -43,4 +46,21 @@ export function loginPathFor(pathname: string, search = "") {
   const next = `${pathname}${search}`;
   if (next === "/" || next === AFTER_LOGIN_PATH) return LOGIN_PATH;
   return `${LOGIN_PATH}?next=${encodeURIComponent(next)}`;
+}
+
+/**
+ * Cookie holding where to go after confirming a new account's email (e.g. back
+ * to an invite). Our email templates link to /auth/confirm without it, so the
+ * sign-up action leaves it here. Scoped to that one route; re-checked there.
+ */
+export const AFTER_CONFIRM_COOKIE = "siq_next";
+export const CONFIRM_PATH = "/auth/confirm";
+
+/** Cookie remembering the last workspace opened, so /app can return to it. Only a hint: membership is checked every time. */
+export const LAST_WORKSPACE_COOKIE = "siq_ws";
+
+/** The workspace address in a /w/<slug>/… path, or null. */
+export function workspaceSlugFromPath(pathname: string): string | null {
+  const match = /^\/w\/([a-z0-9-]{3,40})(?:\/|$)/.exec(pathname);
+  return match?.[1] ?? null;
 }

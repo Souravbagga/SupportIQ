@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 
 import { changePassword } from "../actions";
 import { type ChangePasswordInput, changePasswordSchema } from "../schemas";
-import { useActionForm } from "./use-action-form";
+import { useActionForm } from "@/lib/use-action-form";
 
 /** Password change in account settings. Needs the current password. */
 export function ChangePasswordForm() {

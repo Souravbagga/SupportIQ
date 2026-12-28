@@ -13,10 +13,10 @@ import type { ActionResult } from "@/lib/action-result";
  * The browser has already validated with the same Zod schema; the action
  * validates again because the browser can't be trusted.
  */
-export function useActionForm<TValues extends FieldValues, TOutput>(
+export function useActionForm<TValues extends FieldValues, TOutput, TData = undefined>(
   form: UseFormReturn<TValues, unknown, TOutput>,
-  action: (values: TOutput) => Promise<ActionResult>,
-  onSuccess?: (result: Extract<ActionResult, { ok: true }>, values: TOutput) => void,
+  action: (values: TOutput) => Promise<ActionResult<TData>>,
+  onSuccess?: (result: Extract<ActionResult<TData>, { ok: true }>, values: TOutput) => void,
 ) {
   const [pending, startTransition] = useTransition();
   const [formError, setFormError] = useState<string | null>(null);
@@ -24,7 +24,7 @@ export function useActionForm<TValues extends FieldValues, TOutput>(
   const onSubmit = form.handleSubmit((values) => {
     setFormError(null);
     startTransition(async () => {
-      let result: ActionResult;
+      let result: ActionResult<TData>;
       try {
         result = await action(values);
       } catch (error) {

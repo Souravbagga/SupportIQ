@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { isProtectedPath, isSignedOutOnlyPath, loginPathFor, safeNextPath } from "./paths";
+import {
+  isProtectedPath,
+  isSignedOutOnlyPath,
+  loginPathFor,
+  safeNextPath,
+  workspaceSlugFromPath,
+} from "./paths";
 
 describe("safeNextPath", () => {
   it("keeps paths on this site", () => {
@@ -19,7 +25,7 @@ describe("safeNextPath", () => {
     { value: undefined, why: "missing" },
     { value: 42, why: "not a string" },
   ])("falls back for $why", ({ value }) => {
-    expect(safeNextPath(value)).toBe("/account");
+    expect(safeNextPath(value)).toBe("/app");
     expect(safeNextPath(value, "/reset-password")).toBe("/reset-password");
   });
 });
@@ -27,10 +33,13 @@ describe("safeNextPath", () => {
 describe("route groups", () => {
   it("knows which routes need a session", () => {
     expect(isProtectedPath("/account")).toBe(true);
+    expect(isProtectedPath("/app")).toBe(true);
     expect(isProtectedPath("/w/acme")).toBe(true);
     expect(isProtectedPath("/onboarding")).toBe(true);
     expect(isProtectedPath("/")).toBe(false);
     expect(isProtectedPath("/login")).toBe(false);
+    // Invite links work signed out: the page offers log in / sign up.
+    expect(isProtectedPath("/invite/abc")).toBe(false);
     // Prefix match is per path segment, not per character.
     expect(isProtectedPath("/accounting")).toBe(false);
     expect(isProtectedPath("/welcome")).toBe(false);
@@ -51,6 +60,22 @@ describe("loginPathFor", () => {
   });
 
   it("skips next for the default destination", () => {
-    expect(loginPathFor("/account")).toBe("/login");
+    expect(loginPathFor("/app")).toBe("/login");
+  });
+});
+
+describe("workspaceSlugFromPath", () => {
+  it("reads the workspace address from workspace pages", () => {
+    expect(workspaceSlugFromPath("/w/acme")).toBe("acme");
+    expect(workspaceSlugFromPath("/w/acme-store/settings/members")).toBe("acme-store");
+  });
+
+  it("ignores everything else", () => {
+    expect(workspaceSlugFromPath("/w")).toBeNull();
+    expect(workspaceSlugFromPath("/w/")).toBeNull();
+    expect(workspaceSlugFromPath("/w/ab")).toBeNull();
+    expect(workspaceSlugFromPath("/w/Acme")).toBeNull();
+    expect(workspaceSlugFromPath("/account")).toBeNull();
+    expect(workspaceSlugFromPath("/x/w/acme")).toBeNull();
   });
 });

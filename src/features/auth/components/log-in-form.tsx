@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 
 import { logIn } from "../actions";
 import { type LogInInput, logInSchema } from "../schemas";
-import { useActionForm } from "./use-action-form";
+import { useActionForm } from "@/lib/use-action-form";
 
 const LINK_ERRORS: Record<string, string> = {
   link_invalid: "That link is invalid or has expired. Log in, or request a new link.",
@@ -68,7 +68,7 @@ export function LogInForm() {
       <p className="text-center text-xs text-muted-foreground">
         New to SupportIQ?{" "}
         <Link
-          href="/signup"
+          href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"}
           className="font-medium text-primary underline-offset-4 hover:underline"
         >
           Create an account

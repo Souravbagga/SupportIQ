@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 
 import { resetPassword } from "../actions";
 import { type NewPasswordInput, newPasswordSchema } from "../schemas";
-import { useActionForm } from "./use-action-form";
+import { useActionForm } from "@/lib/use-action-form";
 
 /** Last step of "forgot password". On success the action redirects to the account page. */
 export function NewPasswordForm() {

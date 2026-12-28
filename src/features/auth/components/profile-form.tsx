@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 
 import { updateProfile } from "../actions";
 import { type UpdateProfileInput, updateProfileSchema } from "../schemas";
-import { useActionForm } from "./use-action-form";
+import { useActionForm } from "@/lib/use-action-form";
 
 type ProfileFormProps = { fullName: string; email: string };
 

@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { type ActionResult, invalidInput } from "@/lib/action-result";
@@ -8,7 +9,13 @@ import { publicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
 import { GENERIC_AUTH_ERROR, authErrorMessage } from "./errors";
-import { AFTER_LOGIN_PATH, LOGIN_PATH, safeNextPath } from "./paths";
+import {
+  AFTER_CONFIRM_COOKIE,
+  AFTER_LOGIN_PATH,
+  CONFIRM_PATH,
+  LOGIN_PATH,
+  safeNextPath,
+} from "./paths";
 import { getCurrentUser } from "./queries";
 import {
   changePasswordSchema,
@@ -24,7 +31,7 @@ import {
 
 /** Where email links land. /auth/confirm verifies them and signs the user in. */
 function confirmUrl(next?: string) {
-  const url = new URL("/auth/confirm", publicEnv.NEXT_PUBLIC_APP_URL);
+  const url = new URL(CONFIRM_PATH, publicEnv.NEXT_PUBLIC_APP_URL);
   if (next) url.searchParams.set("next", next);
   return url.toString();
 }
@@ -47,22 +54,34 @@ function isPerAddressEmailLimit(error: { code?: string | undefined }) {
   return error.code === "over_email_send_rate_limit";
 }
 
-export async function signUp(input: unknown): Promise<ActionResult> {
+export async function signUp(input: unknown, next?: unknown): Promise<ActionResult> {
   const parsed = signUpSchema.safeParse(input);
   if (!parsed.success) return invalidInput(parsed.error);
   const { fullName, email, password } = parsed.data;
+  // Only a path on this site, e.g. an invite link to return to after confirming.
+  const nextPath = next === undefined ? undefined : safeNextPath(next);
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName }, emailRedirectTo: confirmUrl() },
+    options: { data: { full_name: fullName }, emailRedirectTo: confirmUrl(nextPath) },
   });
   if (error && !isPerAddressEmailLimit(error)) return failure("signUp", error);
   if (error) console.warn("[auth] signUp email rate-limited", { code: error.code });
 
+  if (nextPath) {
+    (await cookies()).set(AFTER_CONFIRM_COOKIE, nextPath, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: publicEnv.NEXT_PUBLIC_APP_URL.startsWith("https:"),
+      path: CONFIRM_PATH,
+      maxAge: 60 * 60 * 24,
+    });
+  }
+
   // A session means email confirmation is turned off for this project.
-  if (data.session) redirect(AFTER_LOGIN_PATH);
+  if (data.session) redirect(nextPath ?? AFTER_LOGIN_PATH);
 
   // Same answer whether or not the email was already registered, so the form
   // can't be used to find out who has an account.

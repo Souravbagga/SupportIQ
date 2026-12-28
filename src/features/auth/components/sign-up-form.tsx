@@ -14,16 +14,23 @@ import { Input } from "@/components/ui/input";
 
 import { signUp } from "../actions";
 import { type SignUpInput, signUpSchema } from "../schemas";
-import { useActionForm } from "./use-action-form";
+import { useActionForm } from "@/lib/use-action-form";
 
-export function SignUpForm() {
+type SignUpFormProps = {
+  /** Where to land after confirming the email (e.g. an invite link). The server re-checks it. */
+  next?: string;
+};
+
+export function SignUpForm({ next }: SignUpFormProps = {}) {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const form = useForm<SignUpInput, unknown, SignUpInput>({
     resolver: zodResolver(signUpSchema),
     defaultValues: { fullName: "", email: "", password: "" },
   });
-  const { onSubmit, pending, formError } = useActionForm(form, signUp, (_result, values) =>
-    setSentTo(values.email),
+  const { onSubmit, pending, formError } = useActionForm(
+    form,
+    (values) => signUp(values, next),
+    (_result, values) => setSentTo(values.email),
   );
   const { errors } = form.formState;
 
@@ -78,7 +85,10 @@ export function SignUpForm() {
       </SubmitButton>
       <p className="text-center text-xs text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link
+          href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
           Log in
         </Link>
       </p>

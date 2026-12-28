@@ -38,11 +38,23 @@ describe("SignUpForm", () => {
 
     expect(await screen.findByText("Check your email")).toBeInTheDocument();
     expect(screen.getByText("ada@example.com")).toBeInTheDocument();
-    expect(signUpMock).toHaveBeenCalledWith({
-      fullName: "Ada Lovelace",
-      email: "ada@example.com",
-      password: "long-enough",
-    });
+    expect(signUpMock).toHaveBeenCalledWith(
+      { fullName: "Ada Lovelace", email: "ada@example.com", password: "long-enough" },
+      undefined,
+    );
+  });
+
+  it("passes the page to return to (e.g. an invite) to the server", async () => {
+    signUpMock.mockResolvedValue({ ok: true });
+    render(<SignUpForm next="/invite/abc" />);
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute(
+      "href",
+      "/login?next=%2Finvite%2Fabc",
+    );
+    await fillAndSubmit();
+
+    expect(await screen.findByText("Check your email")).toBeInTheDocument();
+    expect(signUpMock).toHaveBeenCalledWith(expect.any(Object), "/invite/abc");
   });
 
   it("shows the server's message when sign-up fails", async () => {
