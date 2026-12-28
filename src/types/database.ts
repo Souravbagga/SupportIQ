@@ -37,16 +37,129 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"workspace_invitations": {
+                  Row: {
+                    "accepted_at": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"revoked_at": string | null,"role": Database["public"]['Enums']["workspace_role"],"token_hash": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"created_at"?: string,"email": string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"revoked_at"?: string | null,"role": Database["public"]['Enums']["workspace_role"],"token_hash": string,"workspace_id": string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"created_at"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"revoked_at"?: string | null,"role"?: Database["public"]['Enums']["workspace_role"],"token_hash"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workspace_invitations_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "workspace_invitations_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"workspace_members": {
+                  Row: {
+                    "created_at": string,"role": Database["public"]['Enums']["workspace_role"],"user_id": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"role": Database["public"]['Enums']["workspace_role"],"user_id": string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"role"?: Database["public"]['Enums']["workspace_role"],"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workspace_members_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "workspace_members_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"workspaces": {
+                  Row: {
+                    "brand_color": string | null,"business_hours": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"name": string,"onboarding_completed_at": string | null,"slug": string,"timezone": string,"updated_at": string,"website_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_color"?: string | null,"business_hours"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string,"onboarding_completed_at"?: string | null,"slug": string,"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
+                  }
+                  Update: {
+                    "brand_color"?: string | null,"business_hours"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string,"onboarding_completed_at"?: string | null,"slug"?: string,"timezone"?: string,"updated_at"?: string,"website_url"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workspaces_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "accept_invitation":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"create_invitation":
+{ Args: { "p_email": string,"p_role": Database["public"]['Enums']["workspace_role"],"p_workspace_id": string }; Returns: string
+                           },
+"create_workspace":
+{ Args: { "p_name": string,"p_slug": string,"p_timezone"?: string }; Returns: {
+              "brand_color": string | null,
+"business_hours": NonNullable<Json>,
+"created_at": string,
+"created_by": string | null,
+"id": string,
+"name": string,
+"onboarding_completed_at": string | null,
+"slug": string,
+"timezone": string,
+"updated_at": string,
+"website_url": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "workspaces"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"get_invitation":
+{ Args: { "p_token": string }; Returns: {
+              "email": string,"inviter_name": string,"role": Database["public"]['Enums']["workspace_role"],"status": string,"workspace_name": string,"workspace_slug": string
+            }[]
+                           },
+"get_workspace_members":
+{ Args: { "p_workspace_id": string }; Returns: {
+              "email": string,"full_name": string,"joined_at": string,"role": Database["public"]['Enums']["workspace_role"],"user_id": string
+            }[]
+                           },
+"is_workspace_slug_available":
+{ Args: { "p_slug": string }; Returns: boolean
+                           },
+"transfer_ownership":
+{ Args: { "p_new_owner": string,"p_workspace_id": string }; Returns: undefined
+                           }
           }
           Enums: {
-            [_ in never]: never
+            "workspace_role": "owner"|"admin"|"agent"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -166,7 +279,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            
+            "workspace_role": ["owner", "admin", "agent"]
           }
         }
 } as const

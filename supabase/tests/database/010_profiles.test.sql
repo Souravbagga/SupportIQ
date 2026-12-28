@@ -110,11 +110,11 @@ select throws_ok(
 );
 reset role;
 
--- Internal functions are out of the API's reach.
+-- Internal functions are out of the API's reach. (The private schema isn't
+-- served by the API at all; signed-in users only get USAGE for RLS helpers.)
 select ok(
-  not has_schema_privilege('anon', 'private', 'usage')
-    and not has_schema_privilege('authenticated', 'private', 'usage'),
-  'the private schema is not usable by API roles'
+  not has_schema_privilege('anon', 'private', 'usage'),
+  'signed-out visitors cannot use the private schema'
 );
 select ok(
   not has_function_privilege('anon', 'private.handle_new_user()', 'execute')
