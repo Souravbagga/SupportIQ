@@ -157,7 +157,8 @@ export async function resetPassword(input: unknown): Promise<ActionResult> {
 
   const result = await saveNewPassword(parsed.data.password, "resetPassword");
   if (!result.ok) return result;
-  redirect(`${AFTER_LOGIN_PATH}?password=updated`);
+  // Account shows the "password saved" message.
+  redirect("/account?password=updated");
 }
 
 /**

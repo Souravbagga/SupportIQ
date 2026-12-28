@@ -15,7 +15,6 @@ export async function HeaderActions() {
   return (
     <>
       <Button asChild variant="ghost">
-        {/* /app is a redirect, not a page: nothing to prefetch. */}
         <Link href="/app" prefetch={false}>
           <LayoutDashboard data-icon="inline-start" aria-hidden="true" />
           Open app

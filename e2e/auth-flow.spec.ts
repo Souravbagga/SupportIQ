@@ -60,8 +60,9 @@ test("sign up, confirm by email, edit profile, log out and back in", async ({ pa
 
   await logIn(page, email, "wrong-password");
   await expect(text(page, "Email or password is incorrect.")).toBeVisible();
+  // Logging in returns to the page that asked for it.
   await logIn(page, email, "changed-password-3");
-  await expect(page).toHaveURL(/\/onboarding$/);
+  await expect(page).toHaveURL(/\/account$/);
 });
 
 test("log in returns to the page the visitor asked for", async ({ page }) => {
