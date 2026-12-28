@@ -1,9 +1,6 @@
 import { SiteHeader } from "@/components/layout/site-header";
 
-/**
- * Signed-in pages that don't belong to a workspace. Until workspaces exist
- * (Module 1.4), this is where people land after logging in.
- */
+/** Signed-in pages that don't belong to one workspace: the user's own account. */
 export default function AccountLayout({ children }: LayoutProps<"/account">) {
   return (
     <div className="flex flex-1 flex-col bg-canvas">

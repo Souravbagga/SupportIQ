@@ -1,4 +1,4 @@
-import { UserRound } from "lucide-react";
+import { LayoutDashboard, UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,13 @@ export async function HeaderActions() {
 
   return (
     <>
+      <Button asChild variant="ghost">
+        {/* /app is a redirect, not a page: nothing to prefetch. */}
+        <Link href="/app" prefetch={false}>
+          <LayoutDashboard data-icon="inline-start" aria-hidden="true" />
+          Open app
+        </Link>
+      </Button>
       <Button asChild variant="ghost">
         <Link href="/account">
           <UserRound data-icon="inline-start" aria-hidden="true" />
