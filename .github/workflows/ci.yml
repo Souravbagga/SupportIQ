@@ -36,6 +36,11 @@ jobs:
       - run: pnpm test
       # A throwaway Supabase (database, auth, Mailpit inbox) so the e2e tests can
       # sign up and click real email links. Never the cloud project (D-019).
+      # Linux picks temporary ports for outgoing connections (e.g. image pulls)
+      # from 32768–60999, which includes Supabase's fixed ports (54321–54327).
+      # One of them was once taken that way. Keep temporary ports above them.
+      - name: Keep Supabase ports free
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="55000 65000"
       - name: Start local Supabase
         run: pnpm supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
       - name: Point the app at local Supabase
