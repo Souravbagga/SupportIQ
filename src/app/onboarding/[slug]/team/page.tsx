@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { dateFormatter } from "@/lib/dates";
 import { InviteForm } from "@/features/workspaces/components/invite-form";
 import { OnboardingSteps } from "@/features/workspaces/components/onboarding-steps";
 import { PendingInvitations } from "@/features/workspaces/components/pending-invitations";
@@ -30,10 +31,7 @@ export default function OnboardingTeamPage({ params }: PageProps<"/onboarding/[s
 async function TeamStep({ slug }: { slug: string }) {
   const { workspace } = await requireOnboardingWorkspace(slug, "team");
   const invitations = await getPendingInvitations(workspace.id);
-  const formatDate = new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeZone: workspace.timezone,
-  }).format;
+  const formatDate = dateFormatter(workspace.timezone);
   const next = onboardingPath(workspace.slug, "basics");
 
   return (

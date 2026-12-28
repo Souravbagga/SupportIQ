@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { dateFormatter } from "@/lib/dates";
 import { InviteForm } from "@/features/workspaces/components/invite-form";
 import { MembersList } from "@/features/workspaces/components/members-list";
 import { PendingInvitations } from "@/features/workspaces/components/pending-invitations";
@@ -38,10 +39,7 @@ async function Members({ slug }: { slug: string }) {
 
   // Dates are formatted here, on the server, in the workspace's time zone, so
   // the browser shows exactly what was rendered.
-  const formatDate = new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "medium",
-    timeZone: workspace.timezone,
-  }).format;
+  const formatDate = dateFormatter(workspace.timezone);
 
   return (
     <>

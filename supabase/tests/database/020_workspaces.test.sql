@@ -12,12 +12,12 @@ select plan(66);
 -- ---------------------------------------------------------------------------
 -- Fixtures (as the database owner)
 -- ---------------------------------------------------------------------------
-insert into auth.users (id, email, raw_user_meta_data, is_anonymous) values
-  ('a0000000-0000-0000-0000-000000000001', 'alice@example.test', '{"full_name": "Alice"}', false),
-  ('b0000000-0000-0000-0000-000000000002', 'bob@example.test', '{"full_name": "Bob"}', false),
-  ('c0000000-0000-0000-0000-000000000003', 'carl@example.test', '{"full_name": "Carl"}', false),
-  ('d0000000-0000-0000-0000-000000000004', 'dana@example.test', '{"full_name": "Dana"}', false),
-  ('e0000000-0000-0000-0000-000000000005', 'erin@example.test', '{"full_name": "Erin"}', false);
+insert into auth.users (id, email, raw_user_meta_data, is_anonymous, email_confirmed_at) values
+  ('a0000000-0000-0000-0000-000000000001', 'alice@example.test', '{"full_name": "Alice"}', false, now()),
+  ('b0000000-0000-0000-0000-000000000002', 'bob@example.test', '{"full_name": "Bob"}', false, now()),
+  ('c0000000-0000-0000-0000-000000000003', 'carl@example.test', '{"full_name": "Carl"}', false, now()),
+  ('d0000000-0000-0000-0000-000000000004', 'dana@example.test', '{"full_name": "Dana"}', false, now()),
+  ('e0000000-0000-0000-0000-000000000005', 'erin@example.test', '{"full_name": "Erin"}', false, now());
 
 insert into public.workspaces (id, name, slug) values
   ('11111111-0000-0000-0000-000000000001', 'Acme', 'acme'),
