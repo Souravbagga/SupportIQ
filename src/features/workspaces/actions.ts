@@ -10,10 +10,14 @@ import { type DbErrorLike, dbErrorMessage, logDbError } from "@/lib/db-errors";
 import { publicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
+import { toStoredBusinessHours } from "./business-hours";
+import { onboardingPath } from "./onboarding";
 import {
+  businessHoursSchema,
   changeRoleSchema,
   createWorkspaceSchema,
   inviteSchema,
+  supportBasicsSchema,
   updateWorkspaceSchema,
   userIdSchema,
   workspaceIdSchema,
@@ -59,7 +63,67 @@ export async function createWorkspace(input: unknown): Promise<ActionResult> {
   }
   if (error) return failure("createWorkspace", error);
 
+  // Next onboarding step: invite the team.
+  redirect(onboardingPath(data.slug, "team"));
+}
+
+/**
+ * The last onboarding step: saves business hours, brand colour and website,
+ * marks onboarding done, and opens the workspace.
+ */
+export async function completeOnboarding(
+  workspaceId: unknown,
+  input: unknown,
+): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  if (!user) return SIGNED_OUT;
+  const id = workspaceIdSchema.safeParse(workspaceId);
+  const parsed = supportBasicsSchema.safeParse(input);
+  if (!parsed.success) return invalidInput(parsed.error);
+  if (!id.success) return NOT_ALLOWED;
+  const { businessHours, brandColor, websiteUrl } = parsed.data;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("workspaces")
+    .update({
+      business_hours: toStoredBusinessHours(businessHours),
+      brand_color: brandColor,
+      website_url: websiteUrl === "" ? null : websiteUrl,
+      onboarding_completed_at: new Date().toISOString(),
+    })
+    .eq("id", id.data)
+    .select("slug")
+    .maybeSingle();
+  if (error) return failure("completeOnboarding", error);
+  if (!data) return NOT_ALLOWED;
+
   redirect(`/w/${data.slug}`);
+}
+
+export async function saveBusinessHours(
+  workspaceId: unknown,
+  input: unknown,
+): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  if (!user) return SIGNED_OUT;
+  const id = workspaceIdSchema.safeParse(workspaceId);
+  const parsed = businessHoursSchema.safeParse(input);
+  if (!parsed.success) return invalidInput(parsed.error);
+  if (!id.success) return NOT_ALLOWED;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("workspaces")
+    .update({ business_hours: toStoredBusinessHours(parsed.data.businessHours) })
+    .eq("id", id.data)
+    .select("id")
+    .maybeSingle();
+  if (error) return failure("saveBusinessHours", error);
+  if (!data) return NOT_ALLOWED;
+
+  refresh();
+  return { ok: true, message: "Business hours saved." };
 }
 
 /** Live check for the address field. The database's unique index is the real guard. */

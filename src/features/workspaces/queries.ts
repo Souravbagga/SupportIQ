@@ -1,7 +1,7 @@
 import "server-only";
 
 import { io } from "next/cache";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
 import { type CurrentUser, requireUser } from "@/features/auth/queries";
@@ -9,13 +9,20 @@ import { logDbError } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
+import { onboardingPath } from "./onboarding";
 import type { WorkspaceRole } from "./roles";
 
 // All reads use the user's own Supabase client, so Row Level Security decides
 // what comes back: a workspace you're not a member of simply doesn't exist.
 
 export type Workspace = Database["public"]["Tables"]["workspaces"]["Row"];
-export type WorkspaceSummary = { id: string; name: string; slug: string; role: WorkspaceRole };
+export type WorkspaceSummary = {
+  id: string;
+  name: string;
+  slug: string;
+  role: WorkspaceRole;
+  onboardingDone: boolean;
+};
 export type Member = Database["public"]["Functions"]["get_workspace_members"]["Returns"][number];
 export type PendingInvitation = {
   id: string;
@@ -36,12 +43,18 @@ export const getMyWorkspaces = cache(async (user: CurrentUser): Promise<Workspac
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("workspace_members")
-    .select("role, workspace:workspaces!inner(id, name, slug)")
+    .select("role, workspace:workspaces!inner(id, name, slug, onboarding_completed_at)")
     .eq("user_id", user.id);
   if (error) fail("getMyWorkspaces", error);
 
   return data
-    .map(({ role, workspace }) => ({ ...workspace, role }))
+    .map(({ role, workspace }) => ({
+      id: workspace.id,
+      name: workspace.name,
+      slug: workspace.slug,
+      role,
+      onboardingDone: workspace.onboarding_completed_at !== null,
+    }))
     .sort((a, b) => a.name.localeCompare(b.name));
 });
 
@@ -78,6 +91,18 @@ export async function requireWorkspace(slug: string, pathname: string) {
   const result = await getWorkspaceForUser(user, slug);
   if (!result) notFound();
   return { user, ...result };
+}
+
+/**
+ * For onboarding steps: like requireWorkspace, but only for the owner of a
+ * workspace that isn't set up yet. Everyone else goes to the workspace.
+ */
+export async function requireOnboardingWorkspace(slug: string, step: "team" | "basics") {
+  const result = await requireWorkspace(slug, onboardingPath(slug, step));
+  if (result.role !== "owner" || result.workspace.onboarding_completed_at !== null) {
+    redirect(`/w/${result.workspace.slug}`);
+  }
+  return result;
 }
 
 /** Members with name and email, owners first. Only members can call it. */
