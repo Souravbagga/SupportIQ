@@ -15,6 +15,9 @@ test("signed-out visitors are sent from private pages to log in", async ({ page 
   await page.goto("/onboarding");
   await expect(page).toHaveURL(/\/login\?next=%2Fonboarding$/);
 
+  await page.goto("/onboarding/acme/team");
+  await expect(page).toHaveURL(/\/login\?next=%2Fonboarding%2Facme%2Fteam$/);
+
   await page.goto("/w/acme/tickets?status=open");
   await expect(page).toHaveURL(/\/login\?next=%2Fw%2Facme%2Ftickets%3Fstatus%3Dopen$/);
 });

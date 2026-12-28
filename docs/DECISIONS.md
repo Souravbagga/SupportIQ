@@ -162,4 +162,12 @@ OpenAI `text-embedding-3-small` (1536 dimensions), hybrid search (pgvector + Pos
 - **No service-role key for invites** (the plan expected one): `get_invitation` and `accept_invitation` are `SECURITY DEFINER` functions that look up the hash themselves, so the app keeps using the user's own client (D-013).
 - **`/invite/<token>` works signed out:** it shows the workspace and offers log in or sign up. After sign-up, the confirmation link returns to the invite (a short-lived cookie scoped to `/auth/confirm` carries the way back, since our email links don't).
 - **Ownership:** a workspace always has at least one owner (database trigger). Owners can't be demoted or removed directly; ownership moves with "Make owner", which turns the old owner into an admin.
-- **Business hours** are stored now but edited in Module 1.5 (onboarding).
+
+### D-021: Onboarding — Accepted
+
+- **Three steps, after sign-up:** create workspace → invite your team (skippable) → support basics (business hours, brand colour, website). Finishing sets `onboarding_completed_at` and opens the workspace.
+- **Name isn't a separate step:** sign-up already asks for it, and it can be changed in Account.
+- **Resumable from data, not browser state:** until `onboarding_completed_at` is set, `/app` sends the owner back to the team step, and the dashboard shows "Continue setup". Finished steps can't be reopened; everything stays editable in Settings.
+- **Only the creator onboards.** People who join by invite go straight to the workspace.
+- **Business hours** are stored as open days only (`{"mon": {"open": "09:00", "close": "17:00"}}`) in the workspace's time zone, validated with Zod on the server. One opening period per day for now.
+- **Dashboard checklist** ticks come from real data (members or pending invites, saved hours). The chat widget and knowledge base are listed as "Coming soon".

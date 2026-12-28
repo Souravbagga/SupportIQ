@@ -213,6 +213,8 @@ Each step ends with a working, committed state. A module is done only when its t
 
 ### Module 1.5 — Onboarding
 
+> Built 2026-12-28 as three steps (D-021): the name step was dropped because sign-up already asks for it; business hours, brand colour and website are the last step.
+
 1. `/onboarding` stepper. The current step is derived from data (has a profile name? has a workspace? `onboarding_completed_at` set?), so a refresh or coming back later resumes correctly.
 2. Steps: (1) your name → (2) business name, slug (auto-generated, editable), website, timezone (auto-detected) → **create_workspace** → (3) invite teammates (skippable, reuses 1.4 invites) → (4) support basics: business hours, brand color → set `onboarding_completed_at` → redirect to `/w/[slug]`.
 3. Dashboard (`/w/[slug]`): welcome header plus a getting-started checklist. Done items come from real data (workspace created, teammate invited, business hours set). Phase 2/3 items (install widget, add knowledge) are shown as **"Coming soon"**, not fake progress. No metric tiles until Phase 2 has real data.

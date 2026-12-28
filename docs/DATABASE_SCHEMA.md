@@ -38,18 +38,18 @@ Migration `20261228120000_workspaces.sql`. Every later tenant table gets a `work
 
 ### `public.workspaces`
 
-| Column                      | Type          | Notes                                                                                          |
-| --------------------------- | ------------- | ---------------------------------------------------------------------------------------------- |
-| `id`                        | `uuid` PK     |                                                                                                |
-| `name`                      | `text`        | 2–80 characters, trimmed                                                                       |
-| `slug`                      | `citext`      | Unique, 3–40, `a-z 0-9` and single dashes; app route words are reserved (`login`, `w`, `api`…) |
-| `timezone`                  | `text`        | Default `UTC`; a trigger rejects names Postgres doesn't know                                   |
-| `business_hours`            | `jsonb`       | Object, default `{}` (edited in Module 1.5)                                                    |
-| `brand_color`               | `text`        | Nullable, `#rrggbb`                                                                            |
-| `website_url`               | `text`        | Nullable, `http(s)://`, at most 2048                                                           |
-| `onboarding_completed_at`   | `timestamptz` | Nullable (Module 1.5)                                                                          |
-| `created_by`                | `uuid`        | → `profiles`, set null if that user is deleted                                                 |
-| `created_at` / `updated_at` | `timestamptz` | `updated_at` kept current by a trigger                                                         |
+| Column                      | Type          | Notes                                                                                                           |
+| --------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------- |
+| `id`                        | `uuid` PK     |                                                                                                                 |
+| `name`                      | `text`        | 2–80 characters, trimmed                                                                                        |
+| `slug`                      | `citext`      | Unique, 3–40, `a-z 0-9` and single dashes; app route words are reserved (`login`, `w`, `api`…)                  |
+| `timezone`                  | `text`        | Default `UTC`; a trigger rejects names Postgres doesn't know                                                    |
+| `business_hours`            | `jsonb`       | Object, default `{}`. Open days only, e.g. `{"mon": {"open": "09:00", "close": "17:00"}}`; validated by the app |
+| `brand_color`               | `text`        | Nullable, `#rrggbb`                                                                                             |
+| `website_url`               | `text`        | Nullable, `http(s)://`, at most 2048                                                                            |
+| `onboarding_completed_at`   | `timestamptz` | Set when the owner finishes onboarding (Module 1.5)                                                             |
+| `created_by`                | `uuid`        | → `profiles`, set null if that user is deleted                                                                  |
+| `created_at` / `updated_at` | `timestamptz` | `updated_at` kept current by a trigger                                                                          |
 
 ### `public.workspace_members`
 

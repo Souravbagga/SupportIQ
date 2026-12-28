@@ -5,9 +5,9 @@ _Last updated: 2026-12-28_
 ## Current state
 
 - **Phase:** 1, Foundation
-- **Module:** 1.4 Multi-tenant workspaces, **built 2026-12-28, awaiting review**; its migration is not yet on the cloud project (`pnpm db:push`)
+- **Module:** 1.5 Onboarding, **built 2026-12-28, awaiting review**. 1.4 is committed; its migration still needs `pnpm db:push` on the cloud project
 - **Plan (agreed 2026-12-27):** build the app first, then one design pass over every screen (after researching similar products for a distinct look). Each module is tested against the real Supabase project before the next one starts.
-- **Next step:** user reviews 1.4, runs `pnpm db:push`, tests in the browser. Then Module 1.5 (onboarding).
+- **Next step:** user runs `pnpm db:push`, tests 1.4 + 1.5 in the browser, pushes so CI runs the full journeys. Then the Phase 1 close and deploy.
 
 ## Done
 
@@ -45,13 +45,21 @@ _Last updated: 2026-12-28_
   - CI: the real email flows (sign up → confirm → log in, forgot → reset) pass against the throwaway Supabase
   - Docs: `.env.example` and ENVIRONMENT.md now describe the cloud setup (D-016); Site URL must change at deploy
 
-- **Module 1.4 Multi-tenant workspaces** (built 2026-12-28, awaiting review):
+- **Module 1.4 Multi-tenant workspaces** (committed 2026-12-28; browser test pending):
   - Database: `workspaces`, `workspace_members`, `workspace_invitations`, role enum, owner guard, RLS on all three, teammates' profiles readable; functions for create, slug check, members list, invitations and ownership transfer; 66 pgTAP tests ([docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md))
   - Pages: `/app` (opens the last or first workspace, else onboarding), `/onboarding` (basic create-workspace form; the full flow is 1.5), `/w/[slug]` (sidebar with workspace switcher, honest dashboard), `/w/[slug]/settings` (name, address, time zone, brand colour, website; read-only for agents), `/w/[slug]/settings/members` (invite link, roles, remove, leave, make owner, pending invites with revoke / new link), `/invite/[token]` (signed out, wrong account, expired, used, accept)
   - `/account` lists your workspaces; the top bar has "Open app"; sign-up from an invite link returns to the invite after confirming the email
   - Code: `src/features/workspaces/` (roles, slug, schemas, time zones, queries, actions, components), `src/lib/db-errors.ts`, `src/lib/run-action.ts`, `src/components/ui/native-select.tsx`
   - Decisions: D-020 (invite links instead of emails until Resend, hashed tokens, no service role)
   - Tests: 93 unit/component tests; 66 + 23 pgTAP tests; Playwright: signed-out checks pass locally, and a CI-only journey (create workspace → invite → sign up from the link → join as agent → limits → promote) plus an outsider-gets-404 test
+
+- **Module 1.5 Onboarding** (built 2026-12-28, awaiting review):
+  - Steps with a progress bar: `/onboarding` (create workspace) → `/onboarding/[slug]/team` (invite, skippable) → `/onboarding/[slug]/basics` (business hours, brand colour, website) → workspace
+  - Resumes from data: `/app` returns an owner with unfinished setup to the team step; the dashboard shows "Continue setup"
+  - Dashboard: getting-started checklist from real data; widget and knowledge base marked "Coming soon"
+  - Settings: business hours card (read-only for agents)
+  - Code: `src/features/workspaces/business-hours.ts`, `onboarding.ts`, onboarding and checklist components; decisions D-021
+  - Tests: 107 unit/component tests; CI journey now goes through onboarding (invite, resume, Saturday hours, finish, checklist 3 of 3)
 
 ## Phase 1 progress
 
@@ -60,8 +68,8 @@ _Last updated: 2026-12-28_
 | 1.1 Project setup          | Done        |
 | 1.2 Design system          | Done        |
 | 1.3 Authentication         | Done        |
-| 1.4 Multi-tenant workspace | In review   |
-| 1.5 Onboarding             | Not started |
+| 1.4 Multi-tenant workspace | Built       |
+| 1.5 Onboarding             | In review   |
 | Deploy to Vercel           | Not started |
 
 ## Prerequisites

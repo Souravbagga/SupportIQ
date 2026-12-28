@@ -34,11 +34,9 @@ test("create a workspace, invite a teammate, they join as an agent", async ({ pa
   await expect(field(page, "Workspace address")).toHaveValue(slug);
   await expect(text(page, /Available/)).toBeVisible();
   await page.getByRole("button", { name: "Create workspace" }).click();
-  await expect(page).toHaveURL(new RegExp(`/w/${slug}$`));
-  await expect(page.getByRole("heading", { level: 1, name: workspaceName })).toBeVisible();
 
-  // 3. Invites a teammate as an agent and copies the link.
-  await page.getByRole("link", { name: "Team", exact: true }).click();
+  // 3. Onboarding: invite a teammate as an agent and copy the link.
+  await expect(page).toHaveURL(new RegExp(`/onboarding/${slug}/team$`));
   await formReady(page, "Create invite link");
   await field(page, "Email").fill(agentEmail);
   await page.getByRole("button", { name: "Create invite link" }).click();
@@ -46,10 +44,32 @@ test("create a workspace, invite a teammate, they join as an agent", async ({ pa
   await expect(linkField).toBeVisible();
   const inviteUrl = await linkField.inputValue();
   expect(inviteUrl).toMatch(/\/invite\/[0-9a-f]{64}$/);
-  await expect(text(page, "Pending invites (1)")).toBeVisible();
+  await expect(text(page, "Invited (1)")).toBeVisible();
+
+  // Leaving now and coming back resumes at this step.
+  await page.goto("/app");
+  await expect(page).toHaveURL(new RegExp(`/onboarding/${slug}/team$`));
+  await page.getByRole("link", { name: "Continue" }).click();
+
+  // 4. Support basics: open on Saturdays too, then finish.
+  await expect(page).toHaveURL(new RegExp(`/onboarding/${slug}/basics$`));
+  await formReady(page, "Finish setup");
+  await field(page, "Saturday", { exact: true }).check();
+  await field(page, "Saturday opens").fill("10:00");
+  await field(page, "Saturday closes").fill("14:00");
+  await page.getByRole("button", { name: "Finish setup" }).click();
+  await expect(page).toHaveURL(new RegExp(`/w/${slug}$`));
+  await expect(page.getByRole("heading", { level: 1, name: workspaceName })).toBeVisible();
+  await expect(text(page, "3 of 3 done")).toBeVisible();
+
+  // Settings show the saved hours; setup can't be reopened.
+  await page.goto(`/w/${slug}/settings`);
+  await expect(field(page, "Saturday closes")).toHaveValue("14:00");
+  await page.goto(`/onboarding/${slug}/basics`);
+  await expect(page).toHaveURL(new RegExp(`/w/${slug}$`));
   await logOutFromWorkspace(page, "Olive Owner");
 
-  // 4. The teammate opens the link signed out and creates an account from it.
+  // 5. The teammate opens the link signed out and creates an account from it.
   await page.goto(inviteUrl);
   await expect(
     page.getByRole("heading", { level: 1, name: `Join ${workspaceName}` }),
@@ -57,14 +77,15 @@ test("create a workspace, invite a teammate, they join as an agent", async ({ pa
   await page.getByRole("link", { name: "Create an account" }).click();
   await submitSignUpAndConfirm(page, agentEmail, "Andy Agent");
 
-  // 5. Confirming the email brings them back to the invite; they join.
+  // 6. Confirming the email brings them back to the invite; they join.
   await expect(page).toHaveURL(/\/invite\/[0-9a-f]{64}$/);
   await formReady(page, `Join ${workspaceName}`);
   await page.getByRole("button", { name: `Join ${workspaceName}` }).click();
   await expect(page).toHaveURL(new RegExp(`/w/${slug}$`));
   await expect(text(page, "You're an agent of this workspace.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Getting started" })).toHaveCount(0);
 
-  // 6. An agent can see settings and the team, but not change them or invite.
+  // 7. An agent skips onboarding and the checklist; sees settings and team read-only.
   await page.goto(`/w/${slug}/settings`);
   await expect(text(page, "Only owners and admins can change these settings.")).toBeVisible();
   await expect(field(page, "Workspace name")).toBeDisabled();
@@ -72,7 +93,7 @@ test("create a workspace, invite a teammate, they join as an agent", async ({ pa
   await expect(text(page, "Members (2)")).toBeVisible();
   await expect(page.getByRole("button", { name: "Create invite link" })).toHaveCount(0);
 
-  // 7. The used link no longer works.
+  // 8. The used link no longer works.
   await page.goto(inviteUrl);
   await expect(
     page.getByRole("heading", { level: 1, name: "Invitation not available" }),
@@ -80,7 +101,7 @@ test("create a workspace, invite a teammate, they join as an agent", async ({ pa
   await page.goto(`/w/${slug}`);
   await logOutFromWorkspace(page, "Andy Agent");
 
-  // 8. The owner promotes the agent to admin.
+  // 9. The owner promotes the agent to admin.
   await logIn(page, ownerEmail, PASSWORD);
   await expect(page).toHaveURL(new RegExp(`/w/${slug}$`));
   await page.goto(`/w/${slug}/settings/members`);
