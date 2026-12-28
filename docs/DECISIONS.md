@@ -163,6 +163,12 @@ OpenAI `text-embedding-3-small` (1536 dimensions), hybrid search (pgvector + Pos
 - **`/invite/<token>` works signed out:** it shows the workspace and offers log in or sign up. After sign-up, the confirmation link returns to the invite (a short-lived cookie scoped to `/auth/confirm` carries the way back, since our email links don't).
 - **Ownership:** a workspace always has at least one owner (database trigger). Owners can't be demoted or removed directly; ownership moves with "Make owner", which turns the old owner into an admin.
 
+- **Hardening after the Phase 1 security review** (migration `20261229120000_workspace_hardening.sql`):
+  - Accepting an invite needs the account's email to be **confirmed** (`auth.users.email_confirmed_at`), not just a matching email claim. **"Confirm email" must stay on in the Supabase project:** with it off, Supabase marks every new account as confirmed, so anyone holding an invite link could sign up as the invited address. Turn it off only briefly for local testing.
+  - Time zones must be IANA region names (`Europe/London`, `UTC`). Postgres also accepts POSIX strings and abbreviations that browsers reject. Pages format dates with a UTC fallback as a second guard.
+  - One user can create at most 10 workspaces (stops address squatting).
+  - **Deleting the only owner of a workspace is blocked** by the owner guard, also from the Supabase dashboard. That's deliberate: a future "delete my account" feature must first transfer ownership or delete those workspaces.
+
 ### D-021: Onboarding — Accepted
 
 - **Three steps, after sign-up:** create workspace → invite your team (skippable) → support basics (business hours, brand colour, website). Finishing sets `onboarding_completed_at` and opens the workspace.

@@ -86,4 +86,6 @@ Callable by signed-in users (`SECURITY DEFINER`, `search_path = ''`, each checks
 
 Helpers in `private` (used by the policies): `is_workspace_member`, `has_workspace_role`, `shares_workspace_with`, `require_real_user`.
 
-pgTAP: `020_workspaces.test.sql` (66 tests: isolation between two workspaces, every role's rights, owner guard, slugs, invitations end to end, ownership transfer, delete cascade).
+Hardening (`20261229120000_workspace_hardening.sql`): `accept_invitation` requires a confirmed email; time zones must be IANA names; at most 10 workspaces per creator; a user who is the only owner of a workspace can't be deleted until ownership moves (D-020).
+
+pgTAP: `030_workspace_hardening.test.sql` (10 tests) and `020_workspaces.test.sql` (66 tests: isolation between two workspaces, every role's rights, owner guard, slugs, invitations end to end, ownership transfer, delete cascade).

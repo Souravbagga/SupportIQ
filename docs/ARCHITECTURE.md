@@ -75,11 +75,13 @@ SupportIQ/
    ├─ app/
    │  ├─ (auth)/              # login, signup, forgot-password, reset-password
    │  ├─ auth/                # callback/confirm route handlers
-   │  ├─ onboarding/
-   │  ├─ invite/[token]/
+   │  ├─ account/             # the user's own name, password, workspaces
+   │  ├─ app/                 # signed-in home: picks the workspace or onboarding step
+   │  ├─ onboarding/          # create workspace, then [slug]/team and [slug]/basics
+   │  ├─ invite/[token]/      # invite links (work signed out)
    │  ├─ w/[slug]/            # authenticated workspace app (app shell layout)
-   │  │  ├─ page.tsx          # dashboard
-   │  │  ├─ settings/         # general, members, account
+   │  │  ├─ page.tsx          # dashboard + getting-started checklist
+   │  │  ├─ settings/         # general + business hours; members/ (team)
    │  │  └─ (Phase 2+) inbox/ tickets/ customers/ team/ knowledge/ analytics/
    │  ├─ help/[slug]/         # Phase 3, public help center
    │  ├─ widget/[workspaceId]/# Phase 2, widget iframe page
