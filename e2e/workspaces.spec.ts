@@ -1,6 +1,7 @@
 import { type Page, expect, test } from "@playwright/test";
 
 import { PASSWORD, field, logIn, submitSignUpAndConfirm, text, uniqueEmail } from "./helpers/auth";
+import { expectNoSeriousA11yIssues } from "./helpers/a11y";
 import { formReady } from "./helpers/forms";
 
 // Workspaces end to end: create one, invite a teammate by link, they sign up
@@ -33,6 +34,7 @@ test("create a workspace, invite a teammate, they join as an agent", async ({ pa
   const slug = workspaceName.toLowerCase().replace(" ", "-");
   await expect(field(page, "Workspace address")).toHaveValue(slug);
   await expect(text(page, /Available/)).toBeVisible();
+  await expectNoSeriousA11yIssues(page);
   await page.getByRole("button", { name: "Create workspace" }).click();
 
   // 3. Onboarding: invite a teammate as an agent and copy the link.
@@ -45,6 +47,7 @@ test("create a workspace, invite a teammate, they join as an agent", async ({ pa
   const inviteUrl = await linkField.inputValue();
   expect(inviteUrl).toMatch(/\/invite\/[0-9a-f]{64}$/);
   await expect(text(page, "Invited (1)")).toBeVisible();
+  await expectNoSeriousA11yIssues(page);
 
   // Leaving now and coming back resumes at this step.
   await page.goto("/app");
@@ -54,6 +57,7 @@ test("create a workspace, invite a teammate, they join as an agent", async ({ pa
   // 4. Support basics: open on Saturdays too, then finish.
   await expect(page).toHaveURL(new RegExp(`/onboarding/${slug}/basics$`));
   await formReady(page, "Finish setup");
+  await expectNoSeriousA11yIssues(page);
   await field(page, "Saturday", { exact: true }).check();
   await field(page, "Saturday opens").fill("10:00");
   await field(page, "Saturday closes").fill("14:00");
@@ -61,10 +65,12 @@ test("create a workspace, invite a teammate, they join as an agent", async ({ pa
   await expect(page).toHaveURL(new RegExp(`/w/${slug}$`));
   await expect(page.getByRole("heading", { level: 1, name: workspaceName })).toBeVisible();
   await expect(text(page, "3 of 3 done")).toBeVisible();
+  await expectNoSeriousA11yIssues(page);
 
   // Settings show the saved hours; setup can't be reopened.
   await page.goto(`/w/${slug}/settings`);
   await expect(field(page, "Saturday closes")).toHaveValue("14:00");
+  await expectNoSeriousA11yIssues(page);
   await page.goto(`/onboarding/${slug}/basics`);
   await expect(page).toHaveURL(new RegExp(`/w/${slug}$`));
   await logOutFromWorkspace(page, "Olive Owner");
@@ -74,12 +80,14 @@ test("create a workspace, invite a teammate, they join as an agent", async ({ pa
   await expect(
     page.getByRole("heading", { level: 1, name: `Join ${workspaceName}` }),
   ).toBeVisible();
+  await expectNoSeriousA11yIssues(page);
   await page.getByRole("link", { name: "Create an account" }).click();
   await submitSignUpAndConfirm(page, agentEmail, "Andy Agent");
 
   // 6. Confirming the email brings them back to the invite; they join.
   await expect(page).toHaveURL(/\/invite\/[0-9a-f]{64}$/);
   await formReady(page, `Join ${workspaceName}`);
+  await expectNoSeriousA11yIssues(page);
   await page.getByRole("button", { name: `Join ${workspaceName}` }).click();
   await expect(page).toHaveURL(new RegExp(`/w/${slug}$`));
   await expect(text(page, "You're an agent of this workspace.")).toBeVisible();
@@ -91,6 +99,7 @@ test("create a workspace, invite a teammate, they join as an agent", async ({ pa
   await expect(field(page, "Workspace name")).toBeDisabled();
   await page.goto(`/w/${slug}/settings/members`);
   await expect(text(page, "Members (2)")).toBeVisible();
+  await expectNoSeriousA11yIssues(page);
   await expect(page.getByRole("button", { name: "Create invite link" })).toHaveCount(0);
 
   // 8. The used link no longer works.
@@ -107,6 +116,7 @@ test("create a workspace, invite a teammate, they join as an agent", async ({ pa
   await page.goto(`/w/${slug}/settings/members`);
   await page.getByLabel("Role for Andy Agent").selectOption("admin");
   await expect(text(page, "Role updated.")).toBeVisible();
+  await expectNoSeriousA11yIssues(page);
 });
 
 test("people outside a workspace get a 404", async ({ page }) => {
