@@ -88,3 +88,10 @@ revoke execute on function private.set_updated_at() from public, anon, authentic
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function private.handle_new_user();
+
+-- Profiles for anyone who signed up before this migration ran. Safe to repeat.
+insert into public.profiles (id, full_name)
+select id, left(btrim(coalesce(raw_user_meta_data ->> 'full_name', '')), 100)
+from auth.users
+where not coalesce(is_anonymous, false)
+on conflict (id) do nothing;

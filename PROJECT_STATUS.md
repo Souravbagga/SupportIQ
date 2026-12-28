@@ -5,9 +5,9 @@ _Last updated: 2026-12-27_
 ## Current state
 
 - **Phase:** 1, Foundation
-- **Module:** 1.3 Authentication, **built and reviewed; not yet connected to the Supabase cloud project**
+- **Module:** 1.3 Authentication, **connected to the Supabase cloud project `supportiq` (2026-12-28); user is testing**
 - **Plan (agreed 2026-12-27):** build the app first, then one design pass over every screen (after researching similar products for a distinct look). Each module is tested against the real Supabase project before the next one starts.
-- **Next step:** connect Supabase: the user adds the cloud keys to `.env.local` and does the dashboard steps in [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md#cloud-auth-settings-one-time-module-13); then `pnpm db:push` and a real sign-up/login test.
+- **Next step:** user finishes the browser test list (name change, log out/in, password change, forgot password). Then Module 1.4 (workspaces).
 
 ## Done
 
@@ -41,6 +41,7 @@ _Last updated: 2026-12-27_
 - **Review of modules 1.1–1.3** (2026-12-27), own review plus an independent security review:
   - Fixed: forgot-password and sign-up could reveal whether an email has an account (per-address rate limit); form crash when the server can't be reached; trigger functions moved to the non-exposed `private` schema; `avatar_url` locked down (https only, not user-writable yet)
   - Added: current password required to change it; other devices signed out after a password change or reset; confirm links limited to the types the app sends; error page and 404 page; security headers (no framing, nosniff, referrer and permissions policies); page title template; neutral header placeholder (no "Log in" flash for signed-in users); submit buttons stay disabled until the page is ready and forms use POST, so a very early submit can't wipe input or put it in the URL
+  - Connected 2026-12-28: `.env.local` keys, dashboard auth settings, `pnpm db:push` (now `--remote`); migration also creates profiles for users who signed up before it ran; `getCurrentUser` calls `io()` before the token check (Cache Components)
   - CI: the real email flows (sign up → confirm → log in, forgot → reset) pass against the throwaway Supabase
   - Docs: `.env.example` and ENVIRONMENT.md now describe the cloud setup (D-016); Site URL must change at deploy
 
@@ -61,7 +62,7 @@ _Last updated: 2026-12-27_
 | --- | --------------------------- | ----------------------------------------------- | -------------- |
 | P1  | pnpm                        | Done (12.30.1, installed via npm, user-level)   | —              |
 | P2  | Docker Desktop (WSL2)       | Done, optional (local DB tests only, D-016/017) | —              |
-| P3  | Supabase cloud project keys | Pending: user adds them to `.env.local`         | 1.3            |
+| P3  | Supabase cloud project keys | Done: project `supportiq`, linked, migrated     | 1.3            |
 | P4  | Vercel linked to the repo   | Pending                                         | End of Phase 1 |
 | P5  | Resend account + domain     | Pending (D-019)                                 | End of Phase 1 |
 

@@ -56,7 +56,7 @@ pnpm supabase login
 pnpm supabase link --project-ref <your-project-ref>
 ```
 
-After that, `pnpm db:push` applies new migrations to the cloud project. The project ref is in your Supabase dashboard URL: `supabase.com/dashboard/project/<project-ref>`.
+After that, `pnpm db:push` (`supabase db push --remote`) applies new migrations to the linked cloud project. Without `--remote` this CLI version targets the local Docker database. Supabase calls a project's main database "production" in its prompt; for `supportiq-dev` that's expected. The project ref is in your Supabase dashboard URL: `supabase.com/dashboard/project/<project-ref>`.
 
 ## Cloud auth settings (one time, Module 1.3)
 
