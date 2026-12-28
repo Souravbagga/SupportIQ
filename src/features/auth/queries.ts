@@ -1,5 +1,6 @@
 import "server-only";
 
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
@@ -15,6 +16,9 @@ export type CurrentUser = { id: string; email: string };
  * several components costs one check.
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  // Checking the token reads the clock (is it expired?). Tell Next this is
+  // per-request work so it's never baked into a prerendered page.
+  await io();
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   const claims = data?.claims;
@@ -47,7 +51,7 @@ export async function getProfile(user: CurrentUser): Promise<Profile> {
 
   if (error) {
     // Details stay in the server log; the error page shows a generic message.
-    console.error("[auth] getProfile failed", { code: error.code, message: error.message });
+    console.error(`[auth] getProfile failed: ${error.code} ${error.message}`);
     throw new Error("Could not load profile");
   }
   return { fullName: data?.full_name ?? "" };

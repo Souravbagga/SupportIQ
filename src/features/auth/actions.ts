@@ -34,11 +34,7 @@ function failure(
   error: { code?: string | undefined; status?: number | undefined; message?: string },
 ): ActionResult {
   // Log what happened for debugging; show the person a safe message.
-  console.error(`[auth] ${action} failed`, {
-    code: error.code,
-    status: error.status,
-    message: error.message,
-  });
+  console.error(`[auth] ${action} failed: ${error.code} (${error.status}) ${error.message}`);
   return { ok: false, message: authErrorMessage(error) };
 }
 

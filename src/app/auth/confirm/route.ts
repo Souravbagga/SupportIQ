@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (error) {
-    console.error("[auth] confirm link failed", { code: error.code, message: error.message });
+    console.error(`[auth] confirm link failed: ${error.code} ${error.message}`);
     redirect(`${LOGIN_PATH}?error=link_invalid`);
   }
 
