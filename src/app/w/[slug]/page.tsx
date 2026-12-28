@@ -8,8 +8,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isSet } from "@/features/workspaces/business-hours";
+import { GettingStarted } from "@/features/workspaces/components/getting-started";
+import { onboardingPath } from "@/features/workspaces/onboarding";
+import { getMembers, getPendingInvitations, requireWorkspace } from "@/features/workspaces/queries";
 import { canManageWorkspace, ROLE_LABELS } from "@/features/workspaces/roles";
-import { requireWorkspace } from "@/features/workspaces/queries";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -27,6 +30,11 @@ async function Dashboard({ slug }: { slug: string }) {
   const { workspace, role } = await requireWorkspace(slug, `/w/${slug}`);
   const base = `/w/${workspace.slug}`;
   const manager = canManageWorkspace(role);
+  const [members, invitations] = await Promise.all([
+    getMembers(workspace.id),
+    manager ? getPendingInvitations(workspace.id) : Promise.resolve([]),
+  ]);
+  const setupUnfinished = role === "owner" && workspace.onboarding_completed_at === null;
 
   return (
     <div className="grid gap-6">
@@ -39,6 +47,49 @@ async function Dashboard({ slug }: { slug: string }) {
           </>
         }
       />
+
+      {setupUnfinished ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>Finish setting up</h2>
+            </CardTitle>
+            <CardDescription>Invite your team and set your business hours.</CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Button asChild>
+              <Link href={onboardingPath(workspace.slug, "team")}>
+                Continue setup
+                <ArrowRight data-icon="inline-end" aria-hidden="true" />
+              </Link>
+            </Button>
+          </CardFooter>
+        </Card>
+      ) : null}
+
+      {manager ? (
+        <GettingStarted
+          items={[
+            { label: "Create your workspace", done: true },
+            {
+              label: "Invite a teammate",
+              done: members.length > 1 || invitations.length > 0,
+              href: `${base}/settings/members`,
+            },
+            {
+              label: "Set your business hours",
+              done: isSet(workspace.business_hours),
+              href: `${base}/settings`,
+            },
+            { label: "Install the chat widget on your site", done: false, comingSoon: true },
+            {
+              label: "Add your help articles to the knowledge base",
+              done: false,
+              comingSoon: true,
+            },
+          ]}
+        />
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Card>
@@ -69,7 +120,9 @@ async function Dashboard({ slug }: { slug: string }) {
               <Settings className="size-4 text-muted-foreground" aria-hidden="true" />
               <h2>Workspace settings</h2>
             </CardTitle>
-            <CardDescription>Name, address, time zone and brand colour.</CardDescription>
+            <CardDescription>
+              Name, address, time zone, business hours and brand colour.
+            </CardDescription>
           </CardHeader>
           <CardFooter>
             <Button asChild variant="outline">
