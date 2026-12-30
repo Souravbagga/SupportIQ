@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(10);
+select plan(15);
 
 insert into auth.users (id, email, raw_user_meta_data, is_anonymous, email_confirmed_at) values
   ('f0000000-0000-0000-0000-000000000001', 'owner@example.test', '{"full_name": "Owner"}', false, now()),
@@ -58,6 +58,12 @@ select throws_ok($$update public.workspaces set timezone = 'PST' where slug = 'c
 select throws_ok($$update public.workspaces set timezone = 'posix/Europe/London' where slug = 'cove'$$, '22023', null, 'posix/ copies are rejected');
 select lives_ok($$update public.workspaces set timezone = 'America/Argentina/Buenos_Aires' where slug = 'cove'$$, 'region names are accepted');
 select lives_ok($$update public.workspaces set timezone = 'UTC' where slug = 'cove'$$, 'UTC is accepted');
+-- Postgres itself accepts these POSIX-style forms; browsers cannot use them.
+select throws_ok($$update public.workspaces set timezone = 'America/New_York+5' where slug = 'cove'$$, '22023', null, 'a region name with an offset is rejected');
+select throws_ok($$update public.workspaces set timezone = 'Europe/London5' where slug = 'cove'$$, '22023', null, 'a region name with a number is rejected');
+select throws_ok($$update public.workspaces set timezone = 'Foo/Bar' where slug = 'cove'$$, '22023', null, 'a made-up region is rejected');
+select lives_ok($$update public.workspaces set timezone = 'Etc/GMT+5' where slug = 'cove'$$, 'fixed-offset Etc names are accepted');
+select cmp_ok((select count(*) from private.time_zone_names), '>', 300::bigint, 'the region list was filled');
 
 -- ---------------------------------------------------------------------------
 -- At most 10 workspaces per creator
