@@ -165,7 +165,7 @@ OpenAI `text-embedding-3-small` (1536 dimensions), hybrid search (pgvector + Pos
 
 - **Hardening after the Phase 1 security review** (migration `20261229120000_workspace_hardening.sql`):
   - Accepting an invite needs the account's email to be **confirmed** (`auth.users.email_confirmed_at`), not just a matching email claim. **"Confirm email" must stay on in the Supabase project:** with it off, Supabase marks every new account as confirmed, so anyone holding an invite link could sign up as the invited address. Turn it off only briefly for local testing.
-  - Time zones must be IANA region names (`Europe/London`, `UTC`). Postgres also accepts POSIX strings and abbreviations that browsers reject. Pages format dates with a UTC fallback as a second guard.
+  - Time zones must be IANA region names (`Europe/London`, `UTC`). Postgres also accepts POSIX strings and abbreviations that browsers reject. Pages format dates with a UTC fallback as a second guard. The allowed names live in `private.time_zone_names`, copied once from Postgres (`20261230120000_fast_timezone_check.sql`), because reading Postgres's full list on every save was slow enough to time out.
   - One user can create at most 10 workspaces (stops address squatting).
   - **Deleting the only owner of a workspace is blocked** by the owner guard, also from the Supabase dashboard. That's deliberate: a future "delete my account" feature must first transfer ownership or delete those workspaces.
 

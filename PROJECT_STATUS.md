@@ -7,7 +7,7 @@ _Last updated: 2026-12-29_
 - **Phase:** 1, Foundation
 - **Module:** Phase 1 close. 1.4 and 1.5 are done (CI green 2026-12-28, all browser journeys pass)
 - **Plan (agreed 2026-12-27):** build the app first, then one design pass over every screen (after researching similar products for a distinct look). Each module is tested against the real Supabase project before the next one starts.
-- **Next step:** user runs `pnpm db:push` (hardening migration) and the manual two-account check. Then deploy to Vercel and set up Resend.
+- **Next step:** user runs `pnpm db:push` (fast time zone check migration) and the manual two-account check. Then deploy to Vercel and set up Resend.
 
 ## Done
 
@@ -64,6 +64,7 @@ _Last updated: 2026-12-29_
 - **Phase 1 close** (started 2026-12-29):
   - CI fixes: Supabase test ports kept out of Linux's temporary port range; `/app` turned into a page so redirects after login and password reset work; accessibility scans stop animations first
   - Independent security review of 1.4 + 1.5: no high-severity issues. Fixed in `20261229120000_workspace_hardening.sql`: invites need a confirmed email; time zones must be IANA names (plus a UTC fallback when formatting dates); at most 10 workspaces per user. Recorded: the only owner of a workspace can't be deleted until ownership moves (D-020)
+  - Found by running the CI journey locally: the first time zone check read Postgres's whole time zone list on every save and could time out (fixed in `20261230120000_fast_timezone_check.sql`); button hover colours were below 4.5:1 contrast (fixed, with hover tests in `e2e/design-system.spec.ts`); the invite page read the clock before `io()` (fixed)
   - Accessibility scans added to every signed-in page in the CI journey (onboarding, dashboard, settings, team, invite)
   - Tests: 109 unit/component tests; 99 pgTAP tests
 
