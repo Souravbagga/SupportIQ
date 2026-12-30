@@ -144,6 +144,10 @@ export type InvitationPreview =
 /** What an invite link points to, or null if the token matches nothing. Works signed out. */
 export async function getInvitation(token: string): Promise<InvitationPreview | null> {
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
+  // The Supabase client checks the session's expiry (reads the clock): this
+  // runs per request, never at prerender time. The invite page calls this
+  // alongside getCurrentUser, so it can't rely on that function's io().
+  await io();
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_invitation", { p_token: token });
   if (error) fail("getInvitation", error);
