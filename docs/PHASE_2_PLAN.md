@@ -1,6 +1,6 @@
 # Phase 2 — Core Customer Support System
 
-**Status:** Planned, awaiting approval to start Module 2.1.
+**Status:** Approved 2026-12-30. Module 2.1 in progress.
 **Completion criterion (from the handover):** A business can manage real customer support tickets from creation through resolution without depending on AI.
 
 See [DECISIONS.md](DECISIONS.md) for the reasoning behind the choices below, especially D-001 (conversations and tickets), D-002 (a basic widget in Phase 2), D-003 (widget visitor identity), D-004 (background jobs) and D-022 (deploy later).
@@ -75,7 +75,7 @@ Statuses: Open, In progress, Pending customer, Resolved, Closed. Priorities: Low
 
 **Who can see what:** every member of a workspace sees its tickets and customers (it's a shared inbox). Internal notes are never shown to customers. A widget visitor sees only their own conversation, and never internal notes. Only owners and admins can change SLA rules, categories and widget settings.
 
-**Why one big migration:** you asked for the database to be done in one go. Later modules use these tables without changing them. The only planned exception is 2.6, which adds database functions (deadline maths and the timer); I'll ask for `db:push` in bold when it happens.
+**Why one big migration:** you asked for the database to be done in one go, so every Phase 2 table is created in 2.1, and later modules use them without changing them. Some later modules still add database _functions or rules_ (not tables), which also go through a migration: the widget's own functions (2.4), live-update permissions and notification rules (2.5), and the deadline maths and timer (2.6). Each time, I'll ask for `db:push` in bold at the top of my message.
 
 ---
 

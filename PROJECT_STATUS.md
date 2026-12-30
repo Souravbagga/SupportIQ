@@ -4,10 +4,11 @@ _Last updated: 2026-12-30_
 
 ## Current state
 
-- **Phase:** 2, Core customer support (plan: [docs/PHASE_2_PLAN.md](docs/PHASE_2_PLAN.md), awaiting approval)
+- **Phase:** 2, Core customer support (plan: [docs/PHASE_2_PLAN.md](docs/PHASE_2_PLAN.md), approved 2026-12-30)
 - **Phase 1:** done 2026-12-30 (CI green, manual two-account check passed). Deploy and email domain moved to the end (D-022)
 - **Plan (agreed 2026-12-27):** build the app first, then one design pass over every screen (after researching similar products for a distinct look). Each module is tested against the real Supabase project before the next one starts.
-- **Next step:** user approves the Phase 2 plan, then Module 2.1 (support data model).
+- **Module:** 2.1 Support data model, built and tested locally (181 pgTAP tests pass)
+- **Next step:** user runs `pnpm db:push` for `20261231120000_support_core.sql`; CI-style browser run (needs the user's dev server stopped, or CI); then Module 2.2 (inbox and tickets).
 
 ## Done
 
