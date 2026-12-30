@@ -23,7 +23,175 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "profiles": {
+            "attachments": {
+                  Row: {
+                    "content_type": string,"created_at": string,"file_name": string,"id": string,"message_id": string,"size_bytes": number,"storage_path": string,"uploaded_by": string | null,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_type": string,"created_at"?: string,"file_name": string,"id"?: string,"message_id": string,"size_bytes": number,"storage_path": string,"uploaded_by"?: string | null,"workspace_id": string
+                  }
+                  Update: {
+                    "content_type"?: string,"created_at"?: string,"file_name"?: string,"id"?: string,"message_id"?: string,"size_bytes"?: number,"storage_path"?: string,"uploaded_by"?: string | null,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attachments_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attachments_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attachments_workspace_id_message_id_fkey"
+      columns: ["workspace_id","message_id"]
+isOneToOne: false
+      referencedRelation: "messages"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
+                },"conversations": {
+                  Row: {
+                    "channel": Database["public"]['Enums']["conversation_channel"],"created_at": string,"customer_id": string,"id": string,"last_message_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "channel": Database["public"]['Enums']["conversation_channel"],"created_at"?: string,"customer_id": string,"id"?: string,"last_message_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "channel"?: Database["public"]['Enums']["conversation_channel"],"created_at"?: string,"customer_id"?: string,"id"?: string,"last_message_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversations_workspace_id_customer_id_fkey"
+      columns: ["workspace_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["workspace_id","id"]
+    },{
+      foreignKeyName: "conversations_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"customer_tags": {
+                  Row: {
+                    "created_at": string,"customer_id": string,"tag_id": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"customer_id": string,"tag_id": string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"customer_id"?: string,"tag_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customer_tags_workspace_id_customer_id_fkey"
+      columns: ["workspace_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["workspace_id","id"]
+    },{
+      foreignKeyName: "customer_tags_workspace_id_tag_id_fkey"
+      columns: ["workspace_id","tag_id"]
+isOneToOne: false
+      referencedRelation: "tags"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
+                },"customers": {
+                  Row: {
+                    "created_at": string,"email": string | null,"id": string,"last_seen_at": string | null,"name": string | null,"notes": string | null,"phone": string | null,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email"?: string | null,"id"?: string,"last_seen_at"?: string | null,"name"?: string | null,"notes"?: string | null,"phone"?: string | null,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string | null,"id"?: string,"last_seen_at"?: string | null,"name"?: string | null,"notes"?: string | null,"phone"?: string | null,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customers_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"messages": {
+                  Row: {
+                    "author_user_id": string | null,"body": string,"conversation_id": string,"created_at": string,"id": string,"search": unknown,"type": Database["public"]['Enums']["message_type"],"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_user_id"?: string | null,"body": string,"conversation_id": string,"created_at"?: string,"id"?: string,"search"?: never,"type": Database["public"]['Enums']["message_type"],"workspace_id": string
+                  }
+                  Update: {
+                    "author_user_id"?: string | null,"body"?: string,"conversation_id"?: string,"created_at"?: string,"id"?: string,"search"?: never,"type"?: Database["public"]['Enums']["message_type"],"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "messages_author_user_id_fkey"
+      columns: ["author_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_workspace_id_conversation_id_fkey"
+      columns: ["workspace_id","conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["workspace_id","id"]
+    },{
+      foreignKeyName: "messages_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"read_at": string | null,"ticket_id": string | null,"user_id": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"read_at"?: string | null,"ticket_id"?: string | null,"user_id": string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"read_at"?: string | null,"ticket_id"?: string | null,"user_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_workspace_id_ticket_id_fkey"
+      columns: ["workspace_id","ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["workspace_id","id"]
+    },{
+      foreignKeyName: "notifications_workspace_id_user_id_fkey"
+      columns: ["workspace_id","user_id"]
+isOneToOne: false
+      referencedRelation: "workspace_members"
+      referencedColumns: ["workspace_id","user_id"]
+    }
+                  ]
+                },"profiles": {
                   Row: {
                     "avatar_url": string | null,"created_at": string,"full_name": string,"id": string,"updated_at": string
                   }
@@ -36,6 +204,188 @@ export type Database = {
                   }
                   Relationships: [
                     
+                  ]
+                },"sla_policies": {
+                  Row: {
+                    "first_response_minutes": number,"priority": Database["public"]['Enums']["ticket_priority"],"resolution_minutes": number | null,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "first_response_minutes": number,"priority": Database["public"]['Enums']["ticket_priority"],"resolution_minutes"?: number | null,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "first_response_minutes"?: number,"priority"?: Database["public"]['Enums']["ticket_priority"],"resolution_minutes"?: number | null,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sla_policies_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tags": {
+                  Row: {
+                    "color": string | null,"created_at": string,"id": string,"name": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "color"?: string | null,"created_at"?: string,"id"?: string,"name": string,"workspace_id": string
+                  }
+                  Update: {
+                    "color"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tags_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ticket_categories": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_categories_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ticket_events": {
+                  Row: {
+                    "actor_user_id": string | null,"created_at": string,"from_value": string | null,"id": string,"kind": string,"ticket_id": string,"to_value": string | null,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_user_id"?: string | null,"created_at"?: string,"from_value"?: string | null,"id"?: string,"kind": string,"ticket_id": string,"to_value"?: string | null,"workspace_id": string
+                  }
+                  Update: {
+                    "actor_user_id"?: string | null,"created_at"?: string,"from_value"?: string | null,"id"?: string,"kind"?: string,"ticket_id"?: string,"to_value"?: string | null,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_events_actor_user_id_fkey"
+      columns: ["actor_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_events_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_events_workspace_id_ticket_id_fkey"
+      columns: ["workspace_id","ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
+                },"ticket_tags": {
+                  Row: {
+                    "created_at": string,"tag_id": string,"ticket_id": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"tag_id": string,"ticket_id": string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"tag_id"?: string,"ticket_id"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_tags_workspace_id_tag_id_fkey"
+      columns: ["workspace_id","tag_id"]
+isOneToOne: false
+      referencedRelation: "tags"
+      referencedColumns: ["workspace_id","id"]
+    },{
+      foreignKeyName: "ticket_tags_workspace_id_ticket_id_fkey"
+      columns: ["workspace_id","ticket_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["workspace_id","id"]
+    }
+                  ]
+                },"tickets": {
+                  Row: {
+                    "assignee_id": string | null,"category_id": string | null,"closed_at": string | null,"conversation_id": string,"created_at": string,"created_by": string | null,"csat_at": string | null,"csat_comment": string | null,"csat_score": number | null,"first_response_at": string | null,"first_response_due_at": string | null,"id": string,"number": number,"priority": Database["public"]['Enums']["ticket_priority"],"resolution_due_at": string | null,"resolved_at": string | null,"status": Database["public"]['Enums']["ticket_status"],"subject": string,"updated_at": string,"version": number,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignee_id"?: string | null,"category_id"?: string | null,"closed_at"?: string | null,"conversation_id": string,"created_at"?: string,"created_by"?: string | null,"csat_at"?: string | null,"csat_comment"?: string | null,"csat_score"?: number | null,"first_response_at"?: string | null,"first_response_due_at"?: string | null,"id"?: string,"number": number,"priority"?: Database["public"]['Enums']["ticket_priority"],"resolution_due_at"?: string | null,"resolved_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject": string,"updated_at"?: string,"version"?: number,"workspace_id": string
+                  }
+                  Update: {
+                    "assignee_id"?: string | null,"category_id"?: string | null,"closed_at"?: string | null,"conversation_id"?: string,"created_at"?: string,"created_by"?: string | null,"csat_at"?: string | null,"csat_comment"?: string | null,"csat_score"?: number | null,"first_response_at"?: string | null,"first_response_due_at"?: string | null,"id"?: string,"number"?: number,"priority"?: Database["public"]['Enums']["ticket_priority"],"resolution_due_at"?: string | null,"resolved_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string,"updated_at"?: string,"version"?: number,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tickets_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tickets_workspace_id_assignee_id_fkey"
+      columns: ["workspace_id","assignee_id"]
+isOneToOne: false
+      referencedRelation: "workspace_members"
+      referencedColumns: ["workspace_id","user_id"]
+    },{
+      foreignKeyName: "tickets_workspace_id_category_id_fkey"
+      columns: ["workspace_id","category_id"]
+isOneToOne: false
+      referencedRelation: "ticket_categories"
+      referencedColumns: ["workspace_id","id"]
+    },{
+      foreignKeyName: "tickets_workspace_id_conversation_id_fkey"
+      columns: ["workspace_id","conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["workspace_id","id"]
+    },{
+      foreignKeyName: "tickets_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"widget_settings": {
+                  Row: {
+                    "allowed_origins": (string)[],"enabled": boolean,"greeting": string,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allowed_origins"?: (string)[],"enabled"?: boolean,"greeting"?: string,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "allowed_origins"?: (string)[],"enabled"?: boolean,"greeting"?: string,"updated_at"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "widget_settings_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: true
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"workspace_invitations": {
                   Row: {
@@ -121,6 +471,11 @@ isOneToOne: false
 "create_invitation":
 { Args: { "p_email": string,"p_role": Database["public"]['Enums']["workspace_role"],"p_workspace_id": string }; Returns: string
                            },
+"create_ticket":
+{ Args: { "p_assignee_id"?: string,"p_category_id"?: string,"p_customer_email"?: string,"p_customer_id"?: string,"p_customer_name"?: string,"p_message": string,"p_priority"?: Database["public"]['Enums']["ticket_priority"],"p_subject": string,"p_workspace_id": string }; Returns: {
+              "ticket_id": string,"ticket_number": number
+            }[]
+                           },
 "create_workspace":
 { Args: { "p_name": string,"p_slug": string,"p_timezone"?: string }; Returns: {
               "brand_color": string | null,
@@ -159,7 +514,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "workspace_role": "owner"|"admin"|"agent"
+            "conversation_channel": "widget"|"manual","message_type": "customer"|"agent"|"ai"|"internal_note"|"system","ticket_priority": "low"|"normal"|"high"|"urgent","ticket_status": "open"|"in_progress"|"pending_customer"|"resolved"|"closed","workspace_role": "owner"|"admin"|"agent"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -279,7 +634,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "workspace_role": ["owner", "admin", "agent"]
+            "conversation_channel": ["widget", "manual"],"message_type": ["customer", "agent", "ai", "internal_note", "system"],"ticket_priority": ["low", "normal", "high", "urgent"],"ticket_status": ["open", "in_progress", "pending_customer", "resolved", "closed"],"workspace_role": ["owner", "admin", "agent"]
           }
         }
 } as const
