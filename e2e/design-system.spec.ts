@@ -12,6 +12,17 @@ test.describe("design system preview", () => {
     await expectNoSeriousA11yIssues(page);
   });
 
+  // The mouse rests on a button right after a click, so hover colours must
+  // keep readable contrast too.
+  for (const name of ["New ticket", "Secondary", "Outline", "Ghost", "Delete"]) {
+    test(`"${name}" button keeps its contrast on hover`, async ({ page, isMobile }) => {
+      test.skip(isMobile, "Touch screens have no hover");
+      await page.goto("/dev/ui");
+      await page.getByRole("button", { name, exact: true }).hover();
+      await expectNoSeriousA11yIssues(page);
+    });
+  }
+
   test("form shows validation errors when submitted empty", async ({ page }) => {
     await page.goto("/dev/ui");
     await page.getByRole("button", { name: "Submit" }).click();
