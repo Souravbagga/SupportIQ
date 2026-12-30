@@ -1,13 +1,13 @@
 # Project Status
 
-_Last updated: 2026-12-29_
+_Last updated: 2026-12-30_
 
 ## Current state
 
-- **Phase:** 1, Foundation
-- **Module:** Phase 1 close. 1.4 and 1.5 are done (CI green 2026-12-28, all browser journeys pass)
+- **Phase:** 2, Core customer support (plan: [docs/PHASE_2_PLAN.md](docs/PHASE_2_PLAN.md), awaiting approval)
+- **Phase 1:** done 2026-12-30 (CI green, manual two-account check passed). Deploy and email domain moved to the end (D-022)
 - **Plan (agreed 2026-12-27):** build the app first, then one design pass over every screen (after researching similar products for a distinct look). Each module is tested against the real Supabase project before the next one starts.
-- **Next step:** user runs `pnpm db:push` (fast time zone check migration) and the manual two-account check. Then deploy to Vercel and set up Resend.
+- **Next step:** user approves the Phase 2 plan, then Module 2.1 (support data model).
 
 ## Done
 
@@ -66,32 +66,37 @@ _Last updated: 2026-12-29_
   - Independent security review of 1.4 + 1.5: no high-severity issues. Fixed in `20261229120000_workspace_hardening.sql`: invites need a confirmed email; time zones must be IANA names (plus a UTC fallback when formatting dates); at most 10 workspaces per user. Recorded: the only owner of a workspace can't be deleted until ownership moves (D-020)
   - Found by running the CI journey locally: the first time zone check read Postgres's whole time zone list on every save and could time out (fixed in `20261230120000_fast_timezone_check.sql`); button hover colours were below 4.5:1 contrast (fixed, with hover tests in `e2e/design-system.spec.ts`); the invite page read the clock before `io()` (fixed)
   - Accessibility scans added to every signed-in page in the CI journey (onboarding, dashboard, settings, team, invite)
-  - Tests: 109 unit/component tests; 99 pgTAP tests
+  - Tests: 109 unit/component tests; 104 pgTAP tests; 36 Playwright tests in CI
+  - Manual two-account check by the user against the cloud project passed (2026-12-30)
 
 ## Phase 1 progress
 
-| Module                     | Status      |
-| -------------------------- | ----------- |
-| 1.1 Project setup          | Done        |
-| 1.2 Design system          | Done        |
-| 1.3 Authentication         | Done        |
-| 1.4 Multi-tenant workspace | Done        |
-| 1.5 Onboarding             | Done        |
-| Deploy to Vercel           | Not started |
+| Module                     | Status                                  |
+| -------------------------- | --------------------------------------- |
+| 1.1 Project setup          | Done                                    |
+| 1.2 Design system          | Done                                    |
+| 1.3 Authentication         | Done                                    |
+| 1.4 Multi-tenant workspace | Done                                    |
+| 1.5 Onboarding             | Done                                    |
+| Deploy to Vercel           | Moved to the end of the project (D-022) |
 
 ## Prerequisites
 
-| #   | Item                        | Status                                          | Needed by      |
-| --- | --------------------------- | ----------------------------------------------- | -------------- |
-| P1  | pnpm                        | Done (12.30.1, installed via npm, user-level)   | —              |
-| P2  | Docker Desktop (WSL2)       | Done, optional (local DB tests only, D-016/017) | —              |
-| P3  | Supabase cloud project keys | Done: project `supportiq`, linked, migrated     | 1.3            |
-| P4  | Vercel linked to the repo   | Pending                                         | End of Phase 1 |
-| P5  | Resend account + domain     | Pending (D-019)                                 | End of Phase 1 |
+| #   | Item                        | Status                                          | Needed by   |
+| --- | --------------------------- | ----------------------------------------------- | ----------- |
+| P1  | pnpm                        | Done (12.30.1, installed via npm, user-level)   | —           |
+| P2  | Docker Desktop (WSL2)       | Done, optional (local DB tests only, D-016/017) | —           |
+| P3  | Supabase cloud project keys | Done: project `supportiq`, linked, migrated     | 1.3         |
+| P4  | Vercel linked to the repo   | Deferred (D-022)                                | Deploy time |
+| P5  | Resend account + domain     | Deferred; user has no domain yet (D-022)        | Deploy time |
 
 ## End-of-project tasks
 
 - Combine all project docs into one plain-language "building journey" document that anyone can read to understand what was built and how.
+- Deploy to Vercel once the inbox, tickets, customers, knowledge base and analytics work: env vars in Vercel, `NEXT_PUBLIC_APP_URL` set to the live address, Supabase Site URL and redirect URLs updated (D-022).
+- Decide on email: without a domain, Supabase's built-in sender only reaches the Supabase team, so strangers can't confirm sign-ups. Options then: buy a domain for Resend, or keep the demo to invited testers (D-022).
+- Make sure "Confirm email" is on in Supabase before going live (D-020).
+- Before going live, remove the working docs (`docs/`, `PROJECT_STATUS.md`, `CLAUDE.md`, `AGENTS.md`) from the public GitHub repo; they are notes for continuing the build, not for visitors. Keep a private copy so work can continue. Rewrite `README.md` as the public project page. Note: deleting files doesn't erase them from git history, so the repo history also needs cleaning (or a fresh public repo) at that point.
 
 ## Known issues
 

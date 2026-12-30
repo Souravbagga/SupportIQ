@@ -177,3 +177,11 @@ OpenAI `text-embedding-3-small` (1536 dimensions), hybrid search (pgvector + Pos
 - **Only the creator onboards.** People who join by invite go straight to the workspace.
 - **Business hours** are stored as open days only (`{"mon": {"open": "09:00", "close": "17:00"}}`) in the workspace's time zone, validated with Zod on the server. One opening period per day for now.
 - **Dashboard checklist** ticks come from real data (members or pending invites, saved hours). The chat widget and knowledge base are listed as "Coming soon".
+
+### D-022: Deploy and email domain wait until the product is mostly built — Accepted (replaces the timing in D-017)
+
+- **No Vercel deploy at the end of Phase 1.** The first deploy happens once the inbox, tickets, customers, knowledge base and analytics work, so the live site shows a real product. Until then the app runs locally against the Supabase cloud project.
+- **No email domain for now.** The user has none. Resend (D-005) and its verified domain are revisited at deploy time. Until then:
+  - Supabase's built-in sender delivers confirmation and reset emails only to members of the Supabase team, which is enough for local testing.
+  - Invites stay as copyable links (D-020). Notifications are in-app only.
+- **Why:** deploying an app with only sign-up and team invites shows little, and every live service adds setup and upkeep. Both items are on the end-of-project list in `PROJECT_STATUS.md`.
