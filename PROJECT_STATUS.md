@@ -1,14 +1,15 @@
 # Project Status
 
-_Last updated: 2026-12-30_
+_Last updated: 2026-12-31_
 
 ## Current state
 
 - **Phase:** 2, Core customer support (plan: [docs/PHASE_2_PLAN.md](docs/PHASE_2_PLAN.md), approved 2026-12-30)
 - **Phase 1:** done 2026-12-30 (CI green, manual two-account check passed). Deploy and email domain moved to the end (D-022)
 - **Plan (agreed 2026-12-27):** build the app first, then one design pass over every screen (after researching similar products for a distinct look). Each module is tested against the real Supabase project before the next one starts.
-- **Module:** 2.2 Inbox and tickets. Steps 1–2 done (inbox with views, search, filters; new ticket form; ticket page with timeline, reply, internal notes, status, priority, assignee, category, tags, reopen, conflict protection). Step 3 next.
-- **Next step:** Module 2.2 step 3 (attachments, categories in Settings), then the user's manual check of 2.2.
+- **Module:** 2.2 Inbox and tickets. Steps 1–2 done (inbox with views, search, filters; new ticket form; ticket page with timeline, reply, internal notes, status, priority, assignee, category, tags, reopen, conflict protection) and committed, CI green. Step 3 built and tested locally (attachments on replies and notes; ticket categories in Settings).
+- **Next step:** the user's manual check of step 3 (attachments, categories), then commit and close Module 2.2.
+- **Step 3 notes:** files upload from the browser straight to the private `attachments` bucket (Server Actions take at most 1 MB), then `recordAttachments` checks each path belongs to the user's own message and reads the real size and type from storage. Downloads go through `/w/<slug>/attachments/<id>`, which checks access and redirects to a 60-second signed link. CI now starts the storage service. Known limit: if saving the file record fails after upload, the file stays in storage unused (no cleanup yet).
 
 ## Done
 

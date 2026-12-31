@@ -42,7 +42,7 @@ jobs:
       - name: Keep Supabase ports free
         run: sudo sysctl -w net.ipv4.ip_local_port_range="55000 65000"
       - name: Start local Supabase
-        run: pnpm supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+        run: pnpm supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
       - name: Point the app at local Supabase
         run: |
           pnpm -s supabase status -o env \

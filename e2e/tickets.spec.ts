@@ -166,3 +166,92 @@ test("log a ticket, work it, and find it in the inbox", async ({ page, context }
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(text(page, "No tickets match")).toBeVisible();
 });
+
+test("manage categories and attach files to a reply", async ({ page, browser }) => {
+  const base = await createWorkspace(page);
+
+  // 1. Categories in Settings: add, refuse a duplicate, rename, remove.
+  await page.goto(`${base}/settings`);
+  const categories = page.getByRole("list", { name: "Categories" }).filter({ visible: true });
+  await expect(text(page, /No categories yet/)).toBeVisible();
+  await formReady(page, "Add category");
+  await field(page, "New category").fill("Billing");
+  await page.getByRole("button", { name: "Add category" }).click();
+  await expect(categories.getByText("Billing", { exact: true })).toBeVisible();
+  await expect(field(page, "New category")).toHaveValue("");
+
+  await field(page, "New category").fill("billing");
+  await page.getByRole("button", { name: "Add category" }).click();
+  await expect(text(page, `There's already a category called "billing".`)).toBeVisible();
+
+  await page.getByRole("button", { name: "Rename Billing" }).click();
+  await field(page, "New name for Billing").fill("Payments");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(categories.getByText("Payments", { exact: true })).toBeVisible();
+  await expect(categories.getByText("Billing", { exact: true })).toBeHidden();
+
+  await field(page, "New category").fill("Shipping");
+  await page.getByRole("button", { name: "Add category" }).click();
+  await expect(categories.getByText("Shipping", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Remove Shipping" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
+  await expect(categories.getByText("Shipping", { exact: true })).toBeHidden();
+  await expectNoSeriousA11yIssues(page);
+
+  // 2. A new ticket can use the category.
+  await page.goto(`${base}/tickets/new`);
+  await formReady(page, "Create ticket");
+  await field(page, "Email").fill("sam@customer.test");
+  await field(page, "Subject").fill("Charged twice");
+  await field(page, "What the customer needs").fill("My card was charged twice.");
+  await field(page, "Category").selectOption({ label: "Payments" });
+  await page.getByRole("button", { name: "Create ticket" }).click();
+  await expect(page).toHaveURL(`${base}/tickets/1`);
+  await expect(field(page, "Category")).toHaveValue(/.+/);
+  await expect(field(page, "Category").locator("option:checked")).toHaveText("Payments");
+
+  // 3. Attach files: a forbidden type is refused before upload, a PDF goes up.
+  await formReady(page, "Save reply");
+  const picker = field(page, "Attach files");
+  await picker.setInputFiles({
+    name: "tool.exe",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from("MZ"),
+  });
+  await expect(text(page, "tool.exe: this kind of file can't be attached.")).toBeVisible();
+
+  const receipt = "%PDF-1.4 receipt for the double charge";
+  await picker.setInputFiles({
+    name: "bank receipt.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(receipt),
+  });
+  const toAttach = page.getByRole("list", { name: "Files to attach" }).filter({ visible: true });
+  await expect(toAttach.getByText("bank receipt.pdf")).toBeVisible();
+  await field(page, "Reply to the customer").fill("Here is the refund receipt.");
+  await page.getByRole("button", { name: "Save reply" }).click();
+
+  const download = timeline(page).getByRole("link", { name: /Download bank receipt\.pdf/ });
+  await expect(download).toBeVisible();
+  await expect(toAttach).toBeHidden();
+  await expectNoSeriousA11yIssues(page);
+
+  // 4. The link downloads the same bytes for a member…
+  const href = await download.getAttribute("href");
+  expect(href).toMatch(new RegExp(`^${base}/attachments/[0-9a-f-]{36}$`));
+  const response = await page.request.get(href!);
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toBe(receipt);
+  expect(response.headers()["content-disposition"]).toContain("bank receipt.pdf");
+
+  // …while a signed-out visitor is sent to log in, and an unknown file is a 404.
+  const stranger = await browser.newContext();
+  const anonymous = await stranger.request.get(href!, { maxRedirects: 0 });
+  expect(anonymous.status()).toBe(307);
+  expect(anonymous.headers()["location"]).toContain("/login");
+  await stranger.close();
+  const missing = await page.request.get(
+    `${base}/attachments/00000000-0000-4000-8000-000000000000`,
+  );
+  expect(missing.status()).toBe(404);
+});
