@@ -310,7 +310,10 @@ export type TimelineMessage = {
   body: string;
   authorId: string | null;
   createdAt: string;
+  attachments: AttachmentSummary[];
 };
+
+export type AttachmentSummary = { id: string; fileName: string; sizeBytes: number };
 
 export type TimelineEvent = {
   kind: "event";
@@ -337,7 +340,9 @@ export async function getTicketTimeline(ticket: {
   const [messages, events] = await Promise.all([
     supabase
       .from("messages")
-      .select("id, type, body, author_user_id, created_at")
+      .select(
+        "id, type, body, author_user_id, created_at, attachments(id, file_name, size_bytes, created_at)",
+      )
       .eq("workspace_id", ticket.workspaceId)
       .eq("conversation_id", ticket.conversationId)
       .order("created_at", { ascending: false })
@@ -361,6 +366,9 @@ export async function getTicketTimeline(ticket: {
       body: row.body,
       authorId: row.author_user_id,
       createdAt: row.created_at,
+      attachments: row.attachments
+        .sort((a, b) => a.created_at.localeCompare(b.created_at))
+        .map((file) => ({ id: file.id, fileName: file.file_name, sizeBytes: file.size_bytes })),
     })),
     ...events.data.map((row) => ({
       kind: "event" as const,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createTicketSchema, type CreateTicketValues } from "./schemas";
+import { categoryNameSchema, createTicketSchema, type CreateTicketValues } from "./schemas";
 
 const valid: CreateTicketValues = {
   customerName: "  Pat Lee ",
@@ -58,5 +58,14 @@ describe("createTicketSchema", () => {
     expect(createTicketSchema.safeParse({ ...valid, message: "x".repeat(10001) }).success).toBe(
       false,
     );
+  });
+});
+
+describe("categoryNameSchema", () => {
+  it("trims the name and keeps it between 1 and 50 characters", () => {
+    expect(categoryNameSchema.parse("  Billing ")).toBe("Billing");
+    expect(categoryNameSchema.safeParse("   ").success).toBe(false);
+    expect(categoryNameSchema.safeParse("x".repeat(50)).success).toBe(true);
+    expect(categoryNameSchema.safeParse("x".repeat(51)).success).toBe(false);
   });
 });

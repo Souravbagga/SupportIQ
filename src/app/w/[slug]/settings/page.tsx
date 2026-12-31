@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { PageHeader } from "@/components/shared/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CategorySettings } from "@/features/tickets/components/category-settings";
+import { getCategories } from "@/features/tickets/queries";
 import { fromStoredBusinessHours } from "@/features/workspaces/business-hours";
 import { BusinessHoursSettingsForm } from "@/features/workspaces/components/business-hours-form";
 import { WorkspaceSettingsForm } from "@/features/workspaces/components/workspace-settings-form";
@@ -28,6 +30,7 @@ export default function WorkspaceSettingsPage({ params }: PageProps<"/w/[slug]/s
 async function GeneralSettings({ slug }: { slug: string }) {
   const { workspace, role } = await requireWorkspace(slug, `/w/${slug}/settings`);
   const readOnly = !canManageWorkspace(role);
+  const categories = await getCategories(workspace.id);
 
   return (
     <>
@@ -61,6 +64,23 @@ async function GeneralSettings({ slug }: { slug: string }) {
             timezone={workspace.timezone}
             businessHours={fromStoredBusinessHours(workspace.business_hours)}
             readOnly={readOnly}
+          />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Ticket categories</h2>
+          </CardTitle>
+          <CardDescription>
+            Sort tickets by topic. Agents pick one on each ticket; the inbox can filter by it.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CategorySettings
+            workspaceId={workspace.id}
+            categories={categories}
+            canManage={!readOnly}
           />
         </CardContent>
       </Card>

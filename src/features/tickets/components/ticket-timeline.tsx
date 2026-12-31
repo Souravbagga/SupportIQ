@@ -1,4 +1,4 @@
-import { Lock } from "lucide-react";
+import { Lock, Paperclip } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -13,6 +13,8 @@ export type TimelineEntry =
       loggedBy?: string;
       body: string;
       time: string;
+      /** Files on the message; each href downloads it through our own route. */
+      attachments: { id: string; name: string; size: string; href: string }[];
     }
   | { kind: "event"; id: string; text: string; time: string };
 
@@ -66,6 +68,26 @@ export function TicketTimeline({ entries }: { entries: TimelineEntry[] }) {
               <p className="text-sm break-words whitespace-pre-wrap text-foreground">
                 {entry.body}
               </p>
+              {entry.attachments.length > 0 ? (
+                <ul className="mt-3 flex flex-wrap gap-2" aria-label="Attached files">
+                  {entry.attachments.map((file) => (
+                    <li key={file.id} className="max-w-full">
+                      <a
+                        href={file.href}
+                        className="inline-flex max-w-full items-center gap-1.5 rounded-md border bg-background px-2 py-1 text-xs text-foreground hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                        aria-label={`Download ${file.name}, ${file.size}`}
+                      >
+                        <Paperclip
+                          className="size-3.5 shrink-0 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{file.name}</span>
+                        <span className="shrink-0 text-muted-foreground">{file.size}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </article>
           </li>
         ),

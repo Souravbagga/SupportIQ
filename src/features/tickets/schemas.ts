@@ -73,3 +73,15 @@ export const tagNameSchema = z
   .max(40, "Use at most 40 characters.");
 
 export const tagIdSchema = z.uuid();
+
+export const categoryNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Enter a category name.")
+  .max(50, "Use at most 50 characters.");
+
+export const categoryIdSchema = z.uuid();
+
+/** The add / rename category form. */
+export const categoryFormSchema = z.object({ name: categoryNameSchema });
+export type CategoryFormValues = z.input<typeof categoryFormSchema>;

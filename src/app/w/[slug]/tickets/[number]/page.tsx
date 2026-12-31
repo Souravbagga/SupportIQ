@@ -11,6 +11,7 @@ import { ReplyComposer } from "@/features/tickets/components/reply-composer";
 import { StatusBadge } from "@/features/tickets/components/ticket-badges";
 import { TicketProperties } from "@/features/tickets/components/ticket-properties";
 import { TicketTags } from "@/features/tickets/components/ticket-tags";
+import { formatFileSize } from "@/features/tickets/attachments";
 import { type TimelineEntry, TicketTimeline } from "@/features/tickets/components/ticket-timeline";
 import {
   getCategories,
@@ -78,6 +79,12 @@ async function Ticket({ slug, number }: { slug: string; number: string }) {
       ...(fromCustomer && item.authorId ? { loggedBy: personName(names, item.authorId) } : {}),
       body: item.body,
       time,
+      attachments: item.attachments.map((file) => ({
+        id: file.id,
+        name: file.fileName,
+        size: formatFileSize(file.sizeBytes),
+        href: `${base}/attachments/${file.id}`,
+      })),
     };
   });
 
