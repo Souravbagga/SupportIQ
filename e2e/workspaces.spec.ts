@@ -1,4 +1,4 @@
-import { type Page, expect, test } from "@playwright/test";
+import { type Page, expect, test } from "./fixtures";
 
 import { PASSWORD, field, logIn, submitSignUpAndConfirm, text, uniqueEmail } from "./helpers/auth";
 import { expectNoSeriousA11yIssues } from "./helpers/a11y";
