@@ -1,8 +1,9 @@
 import { type Page, expect, test } from "./fixtures";
 
-import { field, submitSignUpAndConfirm, text, uniqueEmail } from "./helpers/auth";
 import { expectNoSeriousA11yIssues } from "./helpers/a11y";
+import { field, text } from "./helpers/auth";
 import { formReady } from "./helpers/forms";
+import { createWorkspace, newTicket } from "./helpers/support";
 
 // Inbox and tickets end to end: log a ticket by hand, reply, add a note,
 // change status, tag it, find it again, and two agents can't overwrite each
@@ -10,35 +11,6 @@ import { formReady } from "./helpers/forms";
 test.skip(!process.env.E2E_SUPABASE, "Needs the local Supabase stack (runs in CI)");
 test.describe.configure({ timeout: 180_000 });
 test.skip(({ isMobile }) => isMobile, "Desktop only");
-
-async function createWorkspace(page: Page) {
-  await page.goto("/signup");
-  await submitSignUpAndConfirm(page, uniqueEmail("agent"), "Avery Agent");
-  await expect(page).toHaveURL(/\/onboarding$/);
-  const name = `Desk ${Date.now().toString(36)}`;
-  await formReady(page, "Create workspace");
-  await field(page, "Workspace name").fill(name);
-  await expect(text(page, /Available/)).toBeVisible();
-  await page.getByRole("button", { name: "Create workspace" }).click();
-  const slug = name.toLowerCase().replace(" ", "-");
-  await expect(page).toHaveURL(new RegExp(`/onboarding/${slug}/team$`));
-  return `/w/${slug}`;
-}
-
-async function newTicket(
-  page: Page,
-  base: string,
-  ticket: { email: string; name: string; subject: string; message: string; priority: string },
-) {
-  await page.goto(`${base}/tickets/new`);
-  await formReady(page, "Create ticket");
-  await field(page, "Email").fill(ticket.email);
-  await field(page, "Name").fill(ticket.name);
-  await field(page, "Subject").fill(ticket.subject);
-  await field(page, "What the customer needs").fill(ticket.message);
-  await field(page, "Priority").selectOption({ label: ticket.priority });
-  await page.getByRole("button", { name: "Create ticket" }).click();
-}
 
 const timeline = (page: Page) =>
   page.getByRole("list", { name: "Conversation and history" }).filter({ visible: true });
