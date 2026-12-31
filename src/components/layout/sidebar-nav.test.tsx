@@ -71,4 +71,15 @@ describe("isNavItemActive", () => {
     expect(isNavItemActive(dashboard, "/w/acme")).toBe(true);
     expect(isNavItemActive(dashboard, "/w/acme/inbox")).toBe(false);
   });
+
+  it("also matches the extra paths an item lists", () => {
+    const inbox: NavItem = {
+      label: "Inbox",
+      href: "/w/acme/inbox",
+      icon: "inbox",
+      alsoActiveOn: ["/w/acme/tickets"],
+    };
+    expect(isNavItemActive(inbox, "/w/acme/tickets/42")).toBe(true);
+    expect(isNavItemActive(inbox, "/w/acme/tickets-archive")).toBe(false);
+  });
 });

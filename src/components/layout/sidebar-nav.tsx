@@ -18,7 +18,9 @@ type SidebarNavProps = {
 
 export function isNavItemActive(item: NavItem, pathname: string) {
   if (item.exact) return pathname === item.href;
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  return [item.href, ...(item.alsoActiveOn ?? [])].some(
+    (href) => pathname === href || pathname.startsWith(`${href}/`),
+  );
 }
 
 export function SidebarNav({ sections, onNavigate }: SidebarNavProps) {

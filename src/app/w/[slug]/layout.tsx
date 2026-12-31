@@ -32,8 +32,12 @@ async function WorkspaceShell({ slug, children }: { slug: string; children: Reac
     {
       items: [
         { label: "Dashboard", href: base, icon: "dashboard", exact: true },
-        { label: "Inbox", href: `${base}/inbox`, icon: "inbox", comingSoon: true },
-        { label: "Tickets", href: `${base}/tickets`, icon: "tickets", comingSoon: true },
+        {
+          label: "Inbox",
+          href: `${base}/inbox`,
+          icon: "inbox",
+          alsoActiveOn: [`${base}/tickets`],
+        },
         { label: "Customers", href: `${base}/customers`, icon: "customers", comingSoon: true },
       ],
     },

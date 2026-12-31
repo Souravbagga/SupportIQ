@@ -9,6 +9,8 @@ export type NavItem = {
   comingSoon?: boolean;
   /** Only highlight when the path matches exactly (e.g. the dashboard root). */
   exact?: boolean;
+  /** Other paths this item stays highlighted on (e.g. Inbox for ticket pages). */
+  alsoActiveOn?: string[];
 };
 
 export type NavSection = {
