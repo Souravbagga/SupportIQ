@@ -22,7 +22,18 @@ describe("createTicketSchema", () => {
       priority: "high",
       categoryId: null,
       assigneeId: null,
+      customerId: null,
     });
+  });
+
+  it("is enough to name an existing customer, from their profile", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const forCustomer = { ...valid, customerName: "", customerEmail: "", customerId: id };
+    expect(createTicketSchema.parse(forCustomer).customerId).toBe(id);
+    expect(createTicketSchema.safeParse({ ...forCustomer, customerId: "" }).success).toBe(false);
+    expect(createTicketSchema.safeParse({ ...forCustomer, customerId: "nope" }).success).toBe(
+      false,
+    );
   });
 
   it("accepts the raw values of an untouched form (empty optional fields)", () => {

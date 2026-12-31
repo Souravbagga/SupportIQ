@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 
 import { FormAlert } from "@/components/shared/form-alert";
@@ -21,10 +22,16 @@ export function NewTicketForm({
   workspaceId,
   members,
   categories,
+  customer,
+  changeCustomerHref,
 }: {
   workspaceId: string;
   members: Option[];
   categories: Option[];
+  /** When opened from a customer's profile: the ticket is theirs. */
+  customer?: { id: string; label: string; email: string | null };
+  /** Where "Change" goes: the same form without the customer. */
+  changeCustomerHref?: string;
 }) {
   const form = useForm<CreateTicketValues, unknown, CreateTicketInput>({
     resolver: zodResolver(createTicketSchema),
@@ -36,6 +43,7 @@ export function NewTicketForm({
       priority: "normal",
       categoryId: "",
       assigneeId: "",
+      customerId: customer?.id ?? "",
     },
   });
   // The action gets the fields as typed (not the parsed result): it validates
@@ -49,29 +57,49 @@ export function NewTicketForm({
     <form method="post" onSubmit={onSubmit} noValidate className="grid gap-5">
       {formError ? <FormAlert>{formError}</FormAlert> : null}
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-sm font-semibold text-foreground">Customer</legend>
-        <FormField
-          label="Email"
-          error={errors.customerEmail?.message}
-          description="If they've written before, the ticket joins their history."
-        >
-          {(control) => (
-            <Input
-              type="email"
-              autoComplete="off"
-              placeholder="customer@example.com"
-              {...control}
-              {...form.register("customerEmail")}
-            />
-          )}
-        </FormField>
-        <FormField label="Name" error={errors.customerName?.message}>
-          {(control) => (
-            <Input autoComplete="off" {...control} {...form.register("customerName")} />
-          )}
-        </FormField>
-      </fieldset>
+      {customer ? (
+        <div className="grid gap-1">
+          <h2 className="text-sm font-semibold text-foreground">Customer</h2>
+          <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+            <span className="font-medium text-foreground">{customer.label}</span>
+            {customer.email && customer.email !== customer.label ? (
+              <span className="text-muted-foreground">{customer.email}</span>
+            ) : null}
+            {changeCustomerHref ? (
+              <Link
+                href={changeCustomerHref}
+                className="text-primary underline-offset-4 hover:underline"
+              >
+                Change customer
+              </Link>
+            ) : null}
+          </p>
+        </div>
+      ) : (
+        <fieldset className="grid gap-4 sm:grid-cols-2">
+          <legend className="mb-3 text-sm font-semibold text-foreground">Customer</legend>
+          <FormField
+            label="Email"
+            error={errors.customerEmail?.message}
+            description="If they've written before, the ticket joins their history."
+          >
+            {(control) => (
+              <Input
+                type="email"
+                autoComplete="off"
+                placeholder="customer@example.com"
+                {...control}
+                {...form.register("customerEmail")}
+              />
+            )}
+          </FormField>
+          <FormField label="Name" error={errors.customerName?.message}>
+            {(control) => (
+              <Input autoComplete="off" {...control} {...form.register("customerName")} />
+            )}
+          </FormField>
+        </fieldset>
+      )}
 
       <FormField label="Subject" required error={errors.subject?.message}>
         {(control) => (

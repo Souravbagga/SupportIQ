@@ -7,10 +7,11 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { addTag, removeTag } from "@/features/tickets/actions";
 import { ReplyComposer } from "@/features/tickets/components/reply-composer";
 import { StatusBadge } from "@/features/tickets/components/ticket-badges";
 import { TicketProperties } from "@/features/tickets/components/ticket-properties";
-import { TicketTags } from "@/features/tickets/components/ticket-tags";
+import { TagEditor } from "@/features/tickets/components/tag-editor";
 import { formatFileSize } from "@/features/tickets/attachments";
 import { type TimelineEntry, TicketTimeline } from "@/features/tickets/components/ticket-timeline";
 import {
@@ -160,7 +161,13 @@ async function Ticket({ slug, number }: { slug: string; number: string }) {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <TicketTags ticketId={ticket.id} tags={ticket.tags} allTags={allTags} />
+              <TagEditor
+                tags={ticket.tags}
+                allTags={allTags}
+                listLabel="Tags on this ticket"
+                add={addTag.bind(null, ticket.id)}
+                remove={removeTag.bind(null, ticket.id)}
+              />
             </CardContent>
           </Card>
 
@@ -187,6 +194,12 @@ async function Ticket({ slug, number }: { slug: string; number: string }) {
                   </>
                 ) : null}
               </dl>
+              <Link
+                href={`${base}/customers/${ticket.customer.id}`}
+                className="w-fit text-primary underline-offset-4 hover:underline"
+              >
+                View profile
+              </Link>
               <div className="grid gap-1.5">
                 <h3 className="text-xs font-medium text-muted-foreground">Other tickets</h3>
                 {otherTickets.length > 0 ? (

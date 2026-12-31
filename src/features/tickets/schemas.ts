@@ -34,8 +34,10 @@ export const createTicketSchema = z
     priority: z.enum(TICKET_PRIORITIES, "Choose a priority."),
     categoryId: optionalId,
     assigneeId: optionalId,
+    /** An existing customer (from their profile); then name and email are ignored. */
+    customerId: optionalId.optional().transform((id) => id ?? null),
   })
-  .refine((ticket) => ticket.customerName || ticket.customerEmail, {
+  .refine((ticket) => ticket.customerId || ticket.customerName || ticket.customerEmail, {
     path: ["customerEmail"],
     message: "Give the customer's email, name, or both.",
   });

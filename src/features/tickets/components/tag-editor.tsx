@@ -5,20 +5,29 @@ import { type FormEvent, useId, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { ActionResult } from "@/lib/action-result";
 import { runAction } from "@/lib/run-action";
 
-import { addTag, removeTag } from "../actions";
 import type { TagSummary } from "../queries";
 
-/** The ticket's tags: remove one, or add one (new names create the tag). */
-export function TicketTags({
-  ticketId,
+/**
+ * Tags on a ticket or a customer: remove one, or add one (a new name creates
+ * the tag). The page passes the Server Actions to call, already bound to the
+ * ticket or customer, so this works for both.
+ */
+export function TagEditor({
   tags,
   allTags,
+  listLabel,
+  add,
+  remove,
 }: {
-  ticketId: string;
   tags: TagSummary[];
   allTags: TagSummary[];
+  /** e.g. "Tags on this ticket", for screen readers. */
+  listLabel: string;
+  add: (name: string) => Promise<ActionResult>;
+  remove: (tagId: string) => Promise<ActionResult>;
 }) {
   const [name, setName] = useState("");
   const [pending, startTransition] = useTransition();
@@ -31,7 +40,7 @@ export function TicketTags({
     const value = name.trim();
     if (!value) return;
     startTransition(async () => {
-      const result = await runAction(() => addTag(ticketId, value));
+      const result = await runAction(() => add(value));
       if (result?.ok) setName("");
     });
   }
@@ -39,7 +48,7 @@ export function TicketTags({
   return (
     <div className="grid gap-2" aria-busy={pending}>
       {tags.length > 0 ? (
-        <ul className="flex flex-wrap gap-1.5" aria-label="Tags on this ticket">
+        <ul className="flex flex-wrap gap-1.5" aria-label={listLabel}>
           {tags.map((tag) => (
             <li
               key={tag.id}
@@ -56,7 +65,7 @@ export function TicketTags({
                 disabled={pending}
                 onClick={() =>
                   startTransition(async () => {
-                    await runAction(() => removeTag(ticketId, tag.id));
+                    await runAction(() => remove(tag.id));
                   })
                 }
                 className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"

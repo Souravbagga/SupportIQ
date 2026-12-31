@@ -17,7 +17,6 @@ import {
   MAX_ATTACHMENT_BYTES,
   uploadedFilesSchema,
 } from "./attachments";
-import { escapeLike } from "./inbox";
 import {
   categoryFormSchema,
   categoryIdSchema,
@@ -29,6 +28,7 @@ import {
   ticketIdSchema,
   ticketVersionSchema,
 } from "./schemas";
+import { findOrCreateTag } from "./tags";
 
 // Every exported function here is a public endpoint: each checks the session
 // and validates its input again. The database decides the rest (RLS, column
@@ -65,8 +65,12 @@ export async function createTicket(workspaceId: unknown, input: unknown): Promis
     p_subject: ticket.subject,
     p_message: ticket.message,
     p_priority: ticket.priority,
-    ...(ticket.customerName ? { p_customer_name: ticket.customerName } : {}),
-    ...(ticket.customerEmail ? { p_customer_email: ticket.customerEmail } : {}),
+    ...(ticket.customerId
+      ? { p_customer_id: ticket.customerId }
+      : {
+          ...(ticket.customerName ? { p_customer_name: ticket.customerName } : {}),
+          ...(ticket.customerEmail ? { p_customer_email: ticket.customerEmail } : {}),
+        }),
     ...(ticket.categoryId ? { p_category_id: ticket.categoryId } : {}),
     ...(ticket.assigneeId ? { p_assignee_id: ticket.assigneeId } : {}),
   });
@@ -205,37 +209,17 @@ export async function addTag(ticketId: unknown, name: unknown): Promise<ActionRe
   if (findError) return failure("addTag.find", findError);
   if (!ticket) return NOT_FOUND;
 
-  const findTag = () =>
-    supabase
-      .from("tags")
-      .select("id")
-      .eq("workspace_id", ticket.workspace_id)
-      .ilike("name", escapeLike(parsed.data))
-      .maybeSingle();
-
-  let { data: tag, error: tagError } = await findTag();
-  if (tagError) return failure("addTag.findTag", tagError);
-  if (!tag) {
-    const created = await supabase
-      .from("tags")
-      .insert({ workspace_id: ticket.workspace_id, name: parsed.data })
-      .select("id")
-      .single();
-    if (created.error?.code === "23505") {
-      // A teammate created the same tag at the same moment: use theirs.
-      ({ data: tag, error: tagError } = await findTag());
-      if (tagError) return failure("addTag.findTag", tagError);
-    } else if (created.error) {
-      return failure("addTag.create", created.error);
-    } else {
-      tag = created.data;
-    }
-  }
-  if (!tag) return { ok: false, message: dbErrorMessage({}) };
+  const { tagId, error: tagError } = await findOrCreateTag(
+    supabase,
+    ticket.workspace_id,
+    parsed.data,
+  );
+  if (tagError) return failure("addTag.tag", tagError);
+  if (!tagId) return { ok: false, message: dbErrorMessage({}) };
 
   const { error } = await supabase
     .from("ticket_tags")
-    .insert({ workspace_id: ticket.workspace_id, ticket_id: ticket.id, tag_id: tag.id });
+    .insert({ workspace_id: ticket.workspace_id, ticket_id: ticket.id, tag_id: tagId });
   // 23505: the ticket already has this tag, which is what was asked for.
   if (error && error.code !== "23505") return failure("addTag", error);
 

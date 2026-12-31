@@ -38,7 +38,7 @@ async function WorkspaceShell({ slug, children }: { slug: string; children: Reac
           icon: "inbox",
           alsoActiveOn: [`${base}/tickets`],
         },
-        { label: "Customers", href: `${base}/customers`, icon: "customers", comingSoon: true },
+        { label: "Customers", href: `${base}/customers`, icon: "customers" },
       ],
     },
     {
